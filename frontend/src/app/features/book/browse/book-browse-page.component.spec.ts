@@ -26,6 +26,7 @@ import {LibraryShelfMenuService} from '../service/library-shelf-menu.service';
 import {MagicShelfService} from '../../magic-shelf/service/magic-shelf.service';
 import {ShelfQueryService} from '../../shelf/data/shelf-query.service';
 import {BookDialogHelperService} from '../service/book-dialog-helper.service';
+import {ACQUIRED_SHELF, WISHLIST_SHELF} from '../../catalog/catalog-shelves.service';
 import {UserService} from '../../settings/user-management/user.service';
 import {EmailService} from '../../settings/email-v2/email.service';
 import {type BookSortTerm} from '../data/book-query-params';
@@ -145,11 +146,13 @@ describe('BookBrowsePageComponent', () => {
         provideRouter([
           {path: '', component: TestRouteComponent},
           {path: 'book/:bookId', component: TestRouteComponent},
+          {path: 'all-books', children: [{path: '', component: BookBrowsePageComponent}]},
           {path: 'library/:libraryId/books', children: [
             {path: '', component: BookBrowsePageComponent},
             {path: 'filter', component: BookBrowseFilterPageComponent},
           ]},
           {path: 'magic-shelf/:magicShelfId/books', children: [{path: '', component: BookBrowsePageComponent}]},
+          {path: 'shelf/:shelfId/books', children: [{path: '', component: BookBrowsePageComponent}]},
           {path: 'unshelved-books', children: [
             {path: '', component: BookBrowsePageComponent, data: {browseScope: UNSHELVED_BROWSE_SCOPE}},
           ]},
@@ -166,7 +169,11 @@ describe('BookBrowsePageComponent', () => {
           useValue: {
             shelves: () => ({
               queryKey: ['shelves', 'query', 'regular'] as const,
-              queryFn: () => Promise.resolve([]),
+              queryFn: () => Promise.resolve([
+                {id: 14, name: WISHLIST_SHELF, userId: 5, publicShelf: false},
+                {id: 15, name: ACQUIRED_SHELF, userId: 5, publicShelf: false},
+                {id: 16, name: WISHLIST_SHELF, userId: 6, publicShelf: true},
+              ]),
             }),
           },
         },
@@ -193,6 +200,71 @@ describe('BookBrowsePageComponent', () => {
     vi.unstubAllGlobals();
     TestBed.resetTestingModule();
     history.replaceState({}, '', '/');
+  });
+
+  it.each([
+    ['/shelf/14/books', WISHLIST_SHELF, '+shelf:14'],
+    ['/shelf/15/books', ACQUIRED_SHELF, '+shelf:15'],
+    ['/shelf/16/books', WISHLIST_SHELF, '+shelf:16'],
+    ['/magic-shelf/9/books', 'Witchy Reads', '+shelf:magic:9'],
+    ['/all-books', 'All Books', null],
+  ])('exports the complete list from %s even with a filter active', async (path, title, facet) => {
+    currentUser.set(userFixture({}, 5));
+    const harness = await routeTo(path + '?facet=genre:Fantasy&sort=-title');
+    flushFacetRegistry();
+    http.expectOne(r => r.url === PAGE_URL).flush(bookPage([3]));
+    await flushQueryAsync();
+    const createUrl = vi.fn((_blob: Blob) => 'blob:books');
+    vi.stubGlobal('URL', class extends URL {
+      static override createObjectURL = createUrl;
+      static override revokeObjectURL = vi.fn();
+    });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const button = harness.routeNativeElement!.querySelector<HTMLButtonElement>('app-book-list-export button')!;
+    button.click();
+    button.click();
+    const ids = http.expectOne(r => r.url.endsWith('/books/ids'));
+    expect(ids.request.params.getAll('facet')).toEqual(facet ? [facet] : null);
+    expect(ids.request.params.has('page')).toBe(false);
+    ids.flush([3, 5, 6, 8]);
+    await flushQueryAsync();
+    http.expectOne(r => r.url.endsWith('/books/batch') && r.params.get('ids') === '3,5,6,8').flush([
+      {id: 3, metadata: {title: 'Zona', authors: ['Zeta'], isbn13: '9781234567897'}},
+      {id: 5, metadata: {title: 'Árbol', authors: ['Zeta']}},
+      {id: 6, metadata: {title: 'Árbol', authors: ['Ana', 'María']}},
+      {id: 8, metadata: {title: 'El\nmar', authors: ['José\\nLuis']}},
+    ]);
+    await flushQueryAsync();
+    expect(click).toHaveBeenCalledOnce();
+    expect(click.mock.contexts[0]).toHaveProperty('download', title + '.md');
+    const [blob] = createUrl.mock.calls[0];
+    const text = await new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsText(blob);
+    });
+    expect(text).toBe('# ' + title + '\n\n- [ ] Árbol - Ana, María\n- [ ] Árbol - Zeta\n- [ ] El mar - José Luis\n- [ ] Zona - Zeta\n');
+  });
+
+  it('keeps the download available after an empty or incomplete response', async () => {
+    const harness = await routeTo('/all-books');
+    expectInitialPageRequest().flush(bookPage([]));
+    await flushQueryAsync();
+    const host = harness.routeNativeElement!.querySelector('app-book-list-export')!;
+    const button = host.querySelector('button')!;
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    button.click();
+    http.expectOne(r => r.url.endsWith('/books/ids')).flush([]);
+    await flushQueryAsync();
+    expect(host.textContent).toContain('There are no books to export');
+    button.click();
+    http.expectOne(r => r.url.endsWith('/books/ids')).flush([1, 2]);
+    await flushQueryAsync();
+    http.expectOne(r => r.url.endsWith('/books/batch')).flush([book(1)]);
+    await flushQueryAsync();
+    expect(host.textContent).toContain('Could not export the list');
+    expect(button.disabled).toBe(false);
+    expect(click).not.toHaveBeenCalled();
   });
 
   it('adds the route scope as a required facet on page and facet requests, alongside URL facets', async () => {

@@ -40,6 +40,10 @@
     "saveFailed": "No se pudo guardar la ficha. Reintenta con la misma selección."
   },
   "catalog": {
+    "exportData": "Exportar datos",
+    "exportEmpty": "No hay libros que exportar.",
+    "exportReady": "En Simple Notes Sync, abre «Importar notas» y selecciona el archivo descargado desde tu dispositivo.",
+    "exportFailed": "No se ha podido exportar la lista. Vuelve a intentarlo.",
     "title": "Leyendo",
     "add": "Añadir por ISBN",
     "addMenu": "Añadir",

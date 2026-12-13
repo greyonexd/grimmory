@@ -32,6 +32,10 @@
       (mobileSelectToggle)="page.toggleMobileSelect()" />
   </ng-template>
 
+  @if (exportTarget(); as target) {
+    <app-book-list-export [target]="target" />
+  }
+
   <app-book-menu
     openInNewTab
     [books]="books()"

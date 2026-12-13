@@ -16,6 +16,7 @@ import {createBrowseUrlState} from '../../../shared/browse/url-state';
 import {CoverScalePreferenceService} from '../../../shared/service/cover-scale-preference.service';
 import {UrlHelperService} from '../../../shared/service/url-helper.service';
 import {heldSignal} from '../../../shared/util/held-signal';
+import {BookListExportComponent} from './book-list-export.component';
 import {BookMenuComponent} from '../components/book-menu/book-menu.component';
 import {BookCardSkeletonComponent} from '../components/cards/book-card-skeleton.component';
 import {BookCardComponent, bookCardCoverSrc} from '../components/cards/book-card.component';
@@ -64,6 +65,7 @@ const BOOK_BROWSE_MESSAGES: BrowsePageMessages = {
     BookCardComponent,
     BookCardSkeletonComponent,
     BookMenuComponent,
+    BookListExportComponent,
     BookBrowseToolbarComponent,
     BookBrowseTableComponent,
     BookBrowseBulkBarComponent,
@@ -99,6 +101,12 @@ export class BookBrowsePageComponent {
   private readonly preferenceContext = computed(() => bookBrowseScopePreferenceContext(this.scope()));
 
   protected readonly labels = createBookBrowseLabels(this.scope);
+  protected readonly exportTarget = computed(() => {
+    const scope = this.scope();
+    const title = this.labels.title().trim();
+    if (!title || scope?.kind === 'library' || scope?.kind === 'dashboardRow') return null;
+    return {title, facets: scope?.facets ?? {}};
+  });
   protected readonly preferences = createBookBrowsePreferences({
     context: this.preferenceContext,
     urlState: this.urlState,
