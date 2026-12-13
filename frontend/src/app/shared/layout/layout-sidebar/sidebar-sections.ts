@@ -11,7 +11,7 @@ import {
   UNSHELVED_BROWSE_SCOPE,
 } from '../../../features/book/browse/book-browse-scope';
 import { SidebarLeaf, SidebarSection } from '../navigation/nav-item.model';
-import { buildHomeNavItems, findPageNavItem, ShellNavPermissions } from '../navigation/nav-catalog';
+import { buildHomeNavItems } from '../navigation/nav-catalog';
 
 export interface HomeCounts {
   series: number;
@@ -53,27 +53,6 @@ export function buildHomeSection(translate: TranslateFn, counts: HomeCounts): Si
       bookScope: item.id === 'allBooks' ? null : undefined,
       bookCount: homeItemBookCount(item.id, counts),
     })),
-  }];
-}
-
-export function buildToolsSection(
-  translate: TranslateFn,
-  permissions: ShellNavPermissions,
-): SidebarSection[] {
-  const items = [
-    findPageNavItem('libraryStats', translate, permissions),
-    findPageNavItem('metadataManager', translate, permissions),
-    findPageNavItem('bookdrop', translate, permissions),
-  ].filter((item): item is SidebarLeaf => !!item);
-
-  if (items.length === 0) return [];
-
-  return [{
-    id: 'tools',
-    menuKey: 'tools',
-    label: translate('layout.menu.tools'),
-    expandable: true,
-    items,
   }];
 }
 
@@ -119,10 +98,7 @@ export function buildShelfSection(
   sort: SortPref,
   translate: TranslateFn,
 ): SidebarSection[] {
-  const sorted = sortByPref(withIds(shelves), sort);
-  const pinnedIndex = sorted.findIndex((shelf) => shelf.systemKey === 'kobo');
-  const pinned = pinnedIndex === -1 ? null : sorted.splice(pinnedIndex, 1)[0];
-
+  const sorted = sortByPref(withIds(shelves.filter(shelf => shelf.systemKey !== 'kobo')), sort);
   const items: SidebarLeaf[] = [{
     id: 'shelfUnshelved',
     label: translate('layout.menu.unshelved'),
@@ -131,10 +107,6 @@ export function buildShelfSection(
     routerLink: ['/unshelved-books'],
     bookScope: UNSHELVED_BROWSE_SCOPE,
   }];
-
-  if (pinned) {
-    items.push(toShelfNavItem(pinned));
-  }
 
   for (const shelf of sorted) {
     items.push(toShelfNavItem(shelf));

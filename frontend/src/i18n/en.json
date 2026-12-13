@@ -2,6 +2,7 @@
   "catalog": {
     "title": "Currently reading",
     "add": "Add by ISBN",
+    "addMenu": "Add",
     "emptyReading": "Mark a book as reading or re-reading to see it here.",
     "allReading": "View all current reads"
   },

@@ -107,17 +107,6 @@ describe('BookMenuComponent row gating', () => {
     );
   }
 
-  function row(label: string): HTMLElement {
-    fixture.detectChanges();
-    const root = element.querySelector('app-menu') as HTMLElement;
-    return Array.from(root.querySelectorAll('app-menu-item'))
-      .find(el => el.textContent?.trim() === label) as HTMLElement;
-  }
-
-  function hasSubmenu(label: string): boolean {
-    return row(label).getAttribute('aria-haspopup') === 'true';
-  }
-
   function submenuLabels(label: string): string[] {
     fixture.detectChanges();
     const panel = element.querySelector(`app-menu[aria-label="${label}"]`) as HTMLElement;
@@ -125,38 +114,30 @@ describe('BookMenuComponent row gating', () => {
   }
 
   it('gates each row on permissions', () => {
-    expect(rowLabels()).toEqual(['Read Book', 'Open Details in New Tab', 'Add to Shelf', 'Mark as', 'More']);
+    expect(rowLabels()).toEqual(['Open Details in New Tab', 'Add to Shelf', 'Mark as']);
 
     permissions.set(ALL_PERMISSIONS);
     expect(rowLabels()).toEqual([
-      'Read Book',
       'Open Details in New Tab',
       'Add to Shelf',
       'Mark as',
-      'Send',
-      'Download',
       'Metadata',
-      'More',
       'Delete',
     ]);
 
     permissions.set({...ALL_PERMISSIONS, canMoveOrganizeFiles: false});
     fixture.componentRef.setInput('openInNewTab', false);
-    expect(rowLabels()).toEqual(['Read Book', 'Add to Shelf', 'Mark as', 'Send', 'Download', 'Metadata', 'More', 'Delete']);
+    expect(rowLabels()).toEqual(['Add to Shelf', 'Mark as', 'Metadata', 'Delete']);
   });
 
   it('uses single-book cover commands matching the book formats', async () => {
     permissions.set({canEditMetadata: true});
 
-    fixture.componentInstance['onChangeCovers']('regenerate');
-    await vi.waitFor(() => expect(regenerateCover).toHaveBeenCalledWith({bookId: 1, target: 'ebook'}, expect.anything()));
-
-    regenerateCover.mockClear();
     showBook(makeBook({
       primaryFile: {id: 10, bookId: 1, book: true, folderBased: false, bookType: 'EPUB'},
       alternativeFormats: [{id: 11, bookId: 1, book: true, folderBased: false, bookType: 'AUDIOBOOK'}],
     }));
-    fixture.componentInstance['onChangeCovers']('generate');
+    fixture.componentInstance['onGenerateCover']();
     await vi.waitFor(() => expect(generateCover).toHaveBeenCalledTimes(2));
     expect(generateCover.mock.calls.map(call => call[0])).toEqual([
       {bookId: 1, target: 'ebook'},
@@ -167,15 +148,15 @@ describe('BookMenuComponent row gating', () => {
     showBook(makeBook({primaryFile: undefined, alternativeFormats: []}));
     expect(submenuLabels('Metadata')).not.toContain('Restore Cover from File');
     expect(submenuLabels('Metadata')).toContain('Generate Cover from Title');
-    fixture.componentInstance['onChangeCovers']('generate');
+    fixture.componentInstance['onGenerateCover']();
     await vi.waitFor(() => expect(generateCover).toHaveBeenCalledWith({bookId: 1, target: 'ebook'}, expect.anything()));
   });
 
-  it('drops Send and Download without a digital file, keeping them for any format', () => {
+  it('shows the same catalogue actions for physical books and alternative formats', () => {
     permissions.set(ALL_PERMISSIONS);
 
     showBook(makeBook({primaryFile: undefined}));
-    expect(rowLabels()).toEqual(['Open Details in New Tab', 'Add to Shelf', 'Mark as', 'Metadata', 'More', 'Delete']);
+    expect(rowLabels()).toEqual(['Open Details in New Tab', 'Add to Shelf', 'Mark as', 'Metadata', 'Delete']);
 
     showBook(makeBook({
       primaryFile: undefined,
@@ -185,24 +166,12 @@ describe('BookMenuComponent row gating', () => {
       'Open Details in New Tab',
       'Add to Shelf',
       'Mark as',
-      'Send',
-      'Download',
       'Metadata',
-      'More',
       'Delete',
     ]);
-    expect(submenuLabels('Send')).toEqual(['Custom Send']);
 
     showBook(null);
-    expect(rowLabels()).toEqual(['Add to Shelf', 'Mark as', 'Metadata', 'More', 'Delete']);
-  });
-
-  it('hides Organize File on a non-local disk', () => {
-    permissions.set(ALL_PERMISSIONS);
-    expect(submenuLabels('More')).toContain('Organize File');
-
-    diskType.set('REMOTE');
-    expect(submenuLabels('More')).not.toContain('Organize File');
+    expect(rowLabels()).toEqual(['Add to Shelf', 'Mark as', 'Metadata', 'Delete']);
   });
 
   it('keeps confirmed shelf state when the book leaves the current result page', async () => {
@@ -232,25 +201,4 @@ describe('BookMenuComponent row gating', () => {
     await vi.waitFor(() => expect(component.metadataLocked()).toBe(false));
   });
 
-  it('opens a file submenu only when the book has more than its primary file', () => {
-    permissions.set(ALL_PERMISSIONS);
-
-    expect(hasSubmenu('Download')).toBe(false);
-    expect(hasSubmenu('Delete')).toBe(false);
-
-    showBook(makeBook({
-      primaryFile: {id: 10, bookId: 1, book: true, folderBased: false, fileName: 'warden.epub', fileSizeKb: 2048},
-      alternativeFormats: [
-        {id: 11, bookId: 1, book: true, folderBased: false, fileName: 'warden.pdf', fileSizeKb: 30720},
-      ],
-      supplementaryFiles: [
-        {id: 12, bookId: 1, book: false, folderBased: false, fileName: 'warden.opf'},
-      ],
-    }));
-
-    expect(hasSubmenu('Download')).toBe(true);
-    expect(hasSubmenu('Delete')).toBe(true);
-    expect(submenuLabels('Download')).toEqual(['warden.epub (2.00 MB)', 'warden.pdf (30.0 MB)', 'warden.opf']);
-    expect(submenuLabels('Delete')).toEqual(['Book & all files', 'warden.pdf (30.0 MB)', 'warden.opf']);
-  });
 });

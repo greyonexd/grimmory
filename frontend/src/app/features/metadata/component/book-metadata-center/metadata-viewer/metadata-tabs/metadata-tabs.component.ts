@@ -142,10 +142,7 @@ export class MetadataTabsComponent {
     ...(this.seriesName() ? [metadataTab('series', 'pi pi-ethereum', 'moreInSeries')] : []),
     ...(this.similarEnabled() ? [metadataTab('similar', 'pi pi-bookmark', 'similarBooks')] : []),
     ...(this.supportsDualCovers() ? [metadataTab('covers', 'pi pi-images', 'covers')] : []),
-    ...(this.fileState().hasAudiobookFormat ? [metadataTab('chapters', 'pi pi-headphones', 'chapters')] : []),
-    metadataTab('files', 'pi pi-folder-open', 'files'),
     metadataTab('notes', 'pi pi-pen-to-square', 'notes'),
-    metadataTab('sessions', 'pi pi-clock', 'readingSessions'),
     metadataTab('reviews', 'pi pi-comments', 'reviews'),
   ]);
   readonly activeTab = linkedSignal<MetadataTab[], MetadataTabValue>({

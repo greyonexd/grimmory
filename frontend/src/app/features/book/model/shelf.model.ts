@@ -14,3 +14,7 @@ export interface Shelf {
   bookCount?: number;
   systemKey?: ShelfSystemKey | null;
 }
+
+export function isCatalogShelf(shelf: Pick<Shelf, 'name' | 'icon' | 'systemKey'>): boolean {
+  return shelf.systemKey !== 'kobo' && !(shelf.name === 'Kobo' && shelf.icon === 'pi pi-tablet');
+}

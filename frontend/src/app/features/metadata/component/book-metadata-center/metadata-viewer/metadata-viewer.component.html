@@ -131,29 +131,6 @@
               </p>
             </div>
 
-            <div class="formats-inline">
-              @if (getDisplayFormat(book?.primaryFile); as displayFormat) {
-                <span class="format-tag-wrapper primary-format" role="button" tabindex="0" (click)="goToFileType(book?.primaryFile?.filePath)" (keydown.enter)="goToFileType(book?.primaryFile?.filePath)" [pTooltip]="book?.primaryFile?.fileName ?? ''" tooltipPosition="top">
-                  <app-tag size="3xs" variant="pill" [customBgColor]="getFileTypeBgColor(displayFormat)" customTextColor="#fff">
-                    {{ displayFormat }}
-                  </app-tag>
-                  <span class="format-badge">{{ t('primaryBadge') }}</span>
-                </span>
-              }
-              @if (getDisplayFormat(book?.primaryFile) && getUniqueAlternativeFormats(book).length > 0) {
-                <span class="format-pipe">|</span>
-              }
-              @for (formatExt of getUniqueAlternativeFormats(book); track formatExt) {
-                <span class="format-tag-wrapper" role="button" tabindex="0" (click)="goToFileType('.' + formatExt)" (keydown.enter)="goToFileType('.' + formatExt)" [pTooltip]="formatExt" tooltipPosition="top">
-                  <app-tag size="3xs" variant="pill" [customBgColor]="getFileTypeBgColor(formatExt)" customTextColor="#fff">
-                    {{ formatExt }}
-                  </app-tag>
-                </span>
-              }
-              @if (book?.isPhysical) {
-                <app-tag size="3xs" variant="pill" [customBgColor]="'var(--book-type-physical-color)'" customTextColor="#fff">{{ t('physicalBadge') }}</app-tag>
-              }
-            </div>
           </div>
 
           <div class="ratings-section">
@@ -360,50 +337,10 @@
                     {{ getStatusLabel(selectedReadStatus) }}
                   </app-tag>
                 </span>
-                <i class="pi pi-pencil edit-icon" role="button" tabindex="0" (click)="menu.toggle($event)" (keydown.enter)="menu.toggle($event)"></i>
+                <button type="button" class="pi pi-pencil edit-icon" [attr.aria-label]="t('readStatusLabel')" (click)="menu.toggle($event)"></button>
                 <p-menu #menu [popup]="true" [model]="readStatusMenuItems" />
               </span>
             </div>
-
-            @if (book?.koreaderProgress && book.koreaderProgress?.percentage !== null && book.koreaderProgress?.percentage !== undefined) {
-              <div class="metadata-item">
-                <span class="metadata-key">{{ t('koreaderProgressLabel') }}</span>
-                <span class="metadata-value-group">
-                  <app-tag size="3xs" variant="pill" [color]="getKoProgressColor(getKOReaderPercentage(book))">
-                    {{ getKOReaderPercentage(book) + '%' }}
-                  </app-tag>
-                  <p-button
-                    [pTooltip]="t('resetProgress')"
-                    tooltipPosition="bottom"
-                    icon="pi pi-refresh"
-                    size="small"
-                    severity="danger"
-                    text
-                    class="inline-action-button"
-                    (onClick)="resetProgress(book, ResetProgressTypes.KOREADER)" />
-                </span>
-              </div>
-            }
-
-            @if (book?.koboProgress && book.koboProgress?.percentage !== null && book.koboProgress?.percentage !== undefined) {
-              <div class="metadata-item">
-                <span class="metadata-key">{{ t('koboProgressLabel') }}</span>
-                <span class="metadata-value-group">
-                  <app-tag size="3xs" variant="pill" [color]="getKoProgressColor(book.koboProgress?.percentage)">
-                    {{ book.koboProgress?.percentage | number:'1.0-1' }}%
-                  </app-tag>
-                  <p-button
-                    [pTooltip]="t('resetProgress')"
-                    tooltipPosition="bottom"
-                    icon="pi pi-refresh"
-                    size="small"
-                    severity="danger"
-                    text
-                    class="inline-action-button"
-                    (onClick)="resetProgress(book, ResetProgressTypes.KOBO)" />
-                </span>
-              </div>
-            }
 
             @if (selectedReadStatus === ReadStatus.READ) {
               <div class="metadata-item">
@@ -465,59 +402,7 @@
               }
             </div>
 
-            @if (isAudiobook(book) && hasAudiobookMetadata(book)) {
-              @let audio = book.metadata!.audiobookMetadata!;
-              @if (book.metadata?.narrator) {
-                <div class="metadata-item">
-                  <span class="metadata-key">{{ t('audiobookNarrator') }}</span>
-                  <a class="metadata-value metadata-link" role="button" tabindex="0" (click)="goToNarrator(book.metadata!.narrator!)" (keydown.enter)="goToNarrator(book.metadata!.narrator!)">
-                    {{ book.metadata?.narrator }}
-                  </a>
-                </div>
-              }
-              @if (audio.durationSeconds) {
-                <div class="metadata-item">
-                  <span class="metadata-key">{{ t('audiobookDuration') }}</span>
-                  <span class="metadata-value">{{ formatDuration(audio.durationSeconds) }}</span>
-                </div>
-              }
-              @if (audio.chapterCount) {
-                <div class="metadata-item">
-                  <span class="metadata-key">{{ t('audiobookChapters') }}</span>
-                  <span class="metadata-value">{{ audio.chapterCount }}</span>
-                </div>
-              }
-              @if (book.metadata?.abridged !== null && book.metadata?.abridged !== undefined) {
-                <div class="metadata-item">
-                  <span class="metadata-key">{{ t('audiobookAbridged') }}</span>
-                  <span class="metadata-value">{{ book.metadata?.abridged ? t('abridged') : t('unabridged') }}</span>
-                </div>
-              }
-            }
-
-            @if (hasDigitalFile(book)) {
-              <div class="metadata-item">
-                <span class="metadata-key">{{ t('fileSizeLabel') }}</span>
-                @if (book?.primaryFile?.fileSizeKb) {
-                  <span class="metadata-value">
-                    {{ formatFileSize(book?.primaryFile) }}
-                  </span>
-                } @else {
-                  <span class="metadata-value">-</span>
-                }
-              </div>
-            }
           </div>
-
-          @if (hasDigitalFile(book)) {
-            <div class="file-path-section">
-              <span class="metadata-key">{{ t('filePathLabel') }}</span>
-              <i class="pi eye-icon" role="button" tabindex="0" [class]="showFilePath ? 'pi-eye-slash' : 'pi-eye'" (click)="showFilePath = !showFilePath" (keydown.enter)="showFilePath = !showFilePath"></i>
-              @if (showFilePath) {
-                <code class="file-path-code">{{ book?.primaryFile?.filePath }}</code>
-              }
-            </div>
-          }
         </div>
 
         @if (userService.currentUser(); as currentUser) {
@@ -547,23 +432,7 @@
                     tooltipPosition="bottom" />
                 </div>
               }
-              @if (hasDigitalFile(book)) {
-                <div class="action-group primary-actions">
-                  @if (readMenuItems().length > 0) {
-                    <p-splitbutton [label]="getReadButtonLabel(book)" [icon]="getReadButtonIcon(book)" [model]="readMenuItems()" (onClick)="readBook(book)" severity="primary" class="read-button-responsive"/>
-                  } @else {
-                    <p-button [label]="getReadButtonLabel(book)" [icon]="getReadButtonIcon(book)" (onClick)="readBook(book)" severity="primary" class="read-button-responsive"/>
-                  }
-                </div>
-              }
               <div class="action-group secondary-actions">
-                @if ((currentUser.permissions.canDownload || currentUser.permissions.admin) && hasAnyFiles(book)) {
-                  @if ((book!.alternativeFormats && book!.alternativeFormats.length > 0) || (book!.supplementaryFiles && book!.supplementaryFiles.length > 0)) {
-                    <p-splitbutton [label]="(getDisplayFormat(book.primaryFile) ?? 'File') + ' · ' + formatFileSize(book.primaryFile)" icon="pi pi-download" [model]="downloadMenuItems()" (onClick)="download(book)" severity="success" outlined class="mobile-icon-only"/>
-                  } @else {
-                    <p-button [label]="(getDisplayFormat(book.primaryFile) ?? 'File') + ' · ' + formatFileSize(book.primaryFile)" icon="pi pi-download" severity="success" outlined (onClick)="download(book)" class="mobile-icon-only" />
-                  }
-                }
                 @if (currentUser.permissions.canEditMetadata || currentUser.permissions.admin) {
                   <p-button
                     [label]="isAutoFetching ? t('fetchingBtn') : t('fetchMetadataBtn')"

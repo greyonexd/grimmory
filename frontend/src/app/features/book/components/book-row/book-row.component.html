@@ -34,7 +34,7 @@
               [menuOpen]="bookMenu().openBookId() === card.book.id"
               (action)="readBook(card)"
               (detailRequested)="opened.emit(card.book)"
-              (menuRequested)="bookMenu().openFor(card.book, $event, card.file)" />
+              (menuRequested)="bookMenu().openFor(card.book, $event)" />
           }
         </div>
       } @else if (status() === 'pending') {

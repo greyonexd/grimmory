@@ -36,12 +36,6 @@
           {{ t('tabSearch') }}
         </p-tab>
       }
-      @if (canOpenTab(BookMetadataTab.Sidecar)) {
-        <p-tab [value]="BookMetadataTab.Sidecar">
-          <i [class]="'pi pi-file'"></i>
-          {{ t('tabSidecar') }}
-        </p-tab>
-      }
     </p-tablist>
     <p-tabpanels class="tabpanels-responsive">
       <p-tabpanel [value]="BookMetadataTab.View">
@@ -57,11 +51,6 @@
       @if (canOpenTab(BookMetadataTab.Match)) {
         <p-tabpanel [value]="BookMetadataTab.Match">
           <app-metadata-searcher [book]="book()" [isActiveTab]="tab === BookMetadataTab.Match" />
-        </p-tabpanel>
-      }
-      @if (canOpenTab(BookMetadataTab.Sidecar)) {
-        <p-tabpanel [value]="BookMetadataTab.Sidecar">
-          <app-sidecar-viewer [book]="book()" />
         </p-tabpanel>
       }
     </p-tabpanels>

@@ -3,7 +3,6 @@
     [count]="selection().count()"
     [total]="total()"
     [moreMenu]="bulkMoreMenu"
-    [moreAlways]="moreMenuOnlyItems()"
     [moreDisabled]="isResolving()"
     (clearSelection)="selection().clear()"
     (selectAll)="selection().selectAll()">
@@ -118,22 +117,6 @@
     }
     @if (overflowed().has('metadata')) {
       <app-menu-item value="metadata" [disabled]="isResolving()" [submenu]="bulkMetadataMenu.menu">{{ 'common.metadata' | transloco }}</app-menu-item>
-    }
-    <app-menu-separator [class]="autoSeparatorClass" />
-    @if (bulkPermissions().canResetGrimmoryProgress) {
-      <app-menu-item value="reset-grimmory-progress" [disabled]="isResolving()" (selected)="commands.resetProgress('GRIMMORY')">{{ 'book.menu.resetGrimmoryProgress' | transloco }}</app-menu-item>
-    }
-    @if (bulkPermissions().canResetKoreaderProgress) {
-      <app-menu-item value="reset-koreader-progress" [disabled]="isResolving()" (selected)="commands.resetProgress('KOREADER')">{{ 'book.menu.resetKoreaderProgress' | transloco }}</app-menu-item>
-    }
-    <app-menu-separator [class]="autoSeparatorClass" />
-    @if (bulkPermissions().canOrganizeFiles) {
-      <app-menu-item value="organize-files" [disabled]="isResolving()" (selected)="commands.organizeFiles()">{{ 'browse.bulk.organizeFiles' | transloco }}</app-menu-item>
-    }
-    @if (bulkPermissions().canAttachFiles) {
-      <app-menu-item value="attach-files" [disabled]="!bulkAttachEligible() || isResolving()" (selected)="commands.attachFiles()">
-        {{ 'book.fileAttacher.attachFilesBulk' | transloco }}
-      </app-menu-item>
     }
     <app-menu-separator [class]="autoSeparatorClass" />
     @if (overflowed().has('delete')) {

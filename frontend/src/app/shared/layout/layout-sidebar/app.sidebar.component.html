@@ -51,10 +51,10 @@
     <button
       type="button"
       class="sidebar-icon-button sidebar-mobile-landscape-action"
-      [pTooltip]="t('add')"
+      [pTooltip]="('catalog.addMenu' | transloco)"
       [tooltipDisabled]="!layoutService.isDesktop()"
       tooltipPosition="bottom"
-      [attr.aria-label]="t('add')"
+      [attr.aria-label]="('catalog.addMenu' | transloco)"
       [appMenuTriggerFor]="addMenu"
     >
       <svg lucidePlus aria-hidden="true"></svg>
@@ -62,11 +62,11 @@
 
     <app-menu
       #addMenu
-      [ariaLabel]="t('add')">
+      [ariaLabel]="('catalog.addMenu' | transloco)">
       @if (currentUser(); as user) {
         @if (user.permissions.admin || user.permissions.canManageLibrary) {
-          <app-menu-item value="create-library" (selected)="dialogLauncherService.openLibraryCreateDialog()">
-            {{ t('createLibrary') }}
+          <app-menu-item value="add-isbn" (selected)="bookDialogHelperService.openAddPhysicalBookDialog()">
+            {{ 'catalog.add' | transloco }}
           </app-menu-item>
         }
         <app-menu-item value="create-shelf" (selected)="bookDialogHelperService.openShelfCreatorDialog()">
@@ -77,41 +77,6 @@
         </app-menu-item>
       }
     </app-menu>
-
-    @if (canUploadBooks()) {
-      <button
-        type="button"
-        class="sidebar-icon-button sidebar-mobile-landscape-action"
-        [attr.aria-label]="t('uploadBook')"
-        [pTooltip]="t('uploadBook')"
-        [tooltipDisabled]="!layoutService.isDesktop()"
-        tooltipPosition="bottom"
-        (click)="openUploadDialog()"
-      >
-        <svg lucideUpload aria-hidden="true"></svg>
-      </button>
-    }
-
-    <button
-      type="button"
-      cdkOverlayOrigin
-      #notificationsMobileOrigin="cdkOverlayOrigin"
-      class="sidebar-icon-button sidebar-mobile-landscape-action sidebar-notification-button"
-      [attr.aria-label]="t('notifications')"
-      [pTooltip]="t('notifications')"
-      [tooltipDisabled]="!layoutService.isDesktop()"
-      tooltipPosition="bottom"
-      aria-haspopup="dialog"
-      [attr.aria-expanded]="notificationsOpen() ? 'true' : 'false'"
-      (click)="toggleHeaderNotificationsPopover(notificationsMobileOrigin)"
-    >
-      <span class="sidebar-notification-button-content">
-        <svg lucideBell aria-hidden="true"></svg>
-        @if (shouldShowNotificationBadge()) {
-          <span class="sidebar-notification-badge">{{ completedTaskCount() }}</span>
-        }
-      </span>
-    </button>
 
     <a
       class="sidebar-icon-button sidebar-mobile-landscape-action"
@@ -179,51 +144,14 @@
       <button
         type="button"
         class="sidebar-action-link sidebar-footer-action sidebar-toolbar-button hover:bg-surface-hover"
-        [pTooltip]="t('add')"
+        [pTooltip]="('catalog.addMenu' | transloco)"
         [tooltipDisabled]="!layoutService.isDesktop()"
         tooltipPosition="top"
-        [attr.aria-label]="t('add')"
+        [attr.aria-label]="('catalog.addMenu' | transloco)"
         [appMenuTriggerFor]="addMenu"
       >
         <svg lucidePlus aria-hidden="true"></svg>
-        <span class="sidebar-footer-action-label">{{ t('add') }}</span>
-      </button>
-
-      @if (canUploadBooks()) {
-        <button
-          type="button"
-          class="sidebar-action-link sidebar-footer-action hover:bg-surface-hover"
-          [attr.aria-label]="t('uploadBook')"
-          [pTooltip]="t('uploadBook')"
-          [tooltipDisabled]="!layoutService.isDesktop()"
-          tooltipPosition="top"
-          (click)="openUploadDialog()"
-        >
-          <svg lucideUpload aria-hidden="true"></svg>
-          <span class="sidebar-footer-action-label">{{ t('uploadBook') }}</span>
-        </button>
-      }
-
-      <button
-        type="button"
-        cdkOverlayOrigin
-        #notificationsFooterOrigin="cdkOverlayOrigin"
-        class="sidebar-action-link sidebar-footer-action sidebar-notification-button hover:bg-surface-hover"
-        [attr.aria-label]="t('notifications')"
-        [pTooltip]="t('notifications')"
-        [tooltipDisabled]="!layoutService.isDesktop()"
-        tooltipPosition="top"
-        aria-haspopup="dialog"
-        [attr.aria-expanded]="notificationsOpen() ? 'true' : 'false'"
-        (click)="toggleFooterNotificationsPopover(notificationsFooterOrigin)"
-      >
-        <span class="sidebar-notification-button-content">
-          <svg lucideBell aria-hidden="true"></svg>
-          @if (shouldShowNotificationBadge()) {
-            <span class="sidebar-notification-badge">{{ completedTaskCount() }}</span>
-          }
-        </span>
-        <span class="sidebar-footer-action-label">{{ t('notifications') }}</span>
+        <span class="sidebar-footer-action-label">{{ ('catalog.addMenu' | transloco) }}</span>
       </button>
 
       <a
@@ -304,36 +232,6 @@
     }
   </div>
 
-  @if (notificationPopoverOrigin(); as notificationsOrigin) {
-    <ng-template
-      cdkConnectedOverlay
-      [cdkConnectedOverlayOrigin]="notificationsOrigin"
-      [cdkConnectedOverlayOpen]="notificationsOpen()"
-      [cdkConnectedOverlayPositions]="notificationPopoverPositions()"
-      [cdkConnectedOverlayViewportMargin]="8"
-      [cdkConnectedOverlayPush]="true"
-      [cdkConnectedOverlayFlexibleDimensions]="true"
-      [cdkConnectedOverlayHasBackdrop]="true"
-      cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
-      cdkConnectedOverlayPanelClass="sidebar-notification-popover-pane"
-      (backdropClick)="closeNotificationsPopover()"
-      (detach)="closeNotificationsPopover()"
-    >
-      <section
-        class="sidebar-notification-popover surface-page"
-        role="dialog"
-        aria-modal="true"
-        tabindex="-1"
-        cdkTrapFocus
-        cdkTrapFocusAutoCapture
-        [attr.aria-label]="t('notifications')"
-        (keydown)="onNotificationsPopoverKeydown($event)"
-      >
-        <app-unified-notification-popover-component />
-      </section>
-    </ng-template>
-  }
-
   @if (currentUser(); as user) {
     @if (userPopoverOrigin(); as userOrigin) {
       <ng-template
@@ -359,51 +257,11 @@
           cdkTrapFocusAutoCapture
           [attr.aria-label]="'settingsProfile.title' | transloco"
         >
-          <header class="user-account-popover-header surface-card">
-            <div class="user-account-popover-title-row">
-              <h2>Grimmory <span>{{ appVersionLabel() }}</span></h2>
-              <button
-                type="button"
-                class="user-account-popover-icon-button"
-                cdkFocusInitial
-                [attr.aria-label]="t('documentation')"
-                (click)="openDocumentation()"
-              >
-                <svg lucideCircleQuestionMark aria-hidden="true"></svg>
-              </button>
-            </div>
-
-            @if (updateAvailable()) {
-              <div class="user-account-popover-header-actions">
-                <button
-                  appButton
-                  variant="primary"
-                  type="button"
-                  (click)="openChangelogDialog()"
-                >
-                  <svg lucideArrowUpRight aria-hidden="true"></svg>
-                  <span>{{ t('updateAvailable') }}</span>
-                </button>
-              </div>
-            }
-          </header>
-
           <div class="user-account-popover-body">
             @if (!user.permissions.demoUser) {
               <button type="button" class="menu-item user-account-popover-action" (click)="openAccountSettings()">
                 <svg lucideUserPen aria-hidden="true"></svg>
                 <span>{{ 'settingsProfile.title' | transloco }}</span>
-              </button>
-            }
-
-            @if (canAccessReadingStats()) {
-              <button
-                type="button"
-                class="menu-item user-account-popover-action"
-                (click)="openReadingStats()"
-              >
-                <svg lucideChartColumn aria-hidden="true"></svg>
-                <span>{{ t('readingStats') }}</span>
               </button>
             }
 

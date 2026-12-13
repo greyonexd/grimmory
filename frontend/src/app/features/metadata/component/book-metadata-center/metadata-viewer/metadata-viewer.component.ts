@@ -9,7 +9,6 @@ import {Book, BookFile, BookMetadata, BookType, ComicMetadata, FileInfo, ReadSta
 import {UrlHelperService} from '../../../../../shared/service/url-helper.service';
 import {CoverComponent} from '../../../../../shared/components/cover/cover.component';
 import {UserService} from '../../../../settings/user-management/user.service';
-import {SplitButton} from '@openng/optimus-ui/splitbutton';
 import {ConfirmationService, MenuItem, MessageService} from '@openng/optimus-ui/api';
 import {DynamicDialogRef} from '@openng/optimus-ui/dynamicdialog';
 import {EmailService} from '../../../../settings/email-v2/email.service';
@@ -75,7 +74,7 @@ const PAGE_COUNT_RANGES = [
   standalone: true,
   templateUrl: './metadata-viewer.component.html',
   styleUrl: './metadata-viewer.component.scss',
-  imports: [Button, Rating, FormsModule, SplitButton, Tooltip, DecimalPipe, ProgressBar, Menu, DatePicker, ProgressSpinner, TieredMenu, TagComponent, MetadataTabsComponent, TranslocoDirective, TranslocoPipe, Dialog, Checkbox, CoverComponent]
+  imports: [Button, Rating, FormsModule, Tooltip, DecimalPipe, ProgressBar, Menu, DatePicker, ProgressSpinner, TieredMenu, TagComponent, MetadataTabsComponent, TranslocoDirective, TranslocoPipe, Dialog, Checkbox, CoverComponent]
 })
 export class MetadataViewerComponent implements OnInit, AfterViewChecked {
   private readonly bookService = inject(BookService);
@@ -262,7 +261,6 @@ export class MetadataViewerComponent implements OnInit, AfterViewChecked {
   readonly otherItems = computed<MenuItem[]>(() => {
     const book = this.currentBook();
     const user = this.userState();
-    const appSettings = this.appSettings();
     if (!book || !user) {
       return [];
     }
@@ -278,132 +276,7 @@ export class MetadataViewerComponent implements OnInit, AfterViewChecked {
       }
     });
 
-    if (permissions?.canManageLibrary || permissions?.admin) {
-      const isPhysical = book.isPhysical ?? false;
-      items.push({
-        label: isPhysical
-          ? this.t.translate('metadata.viewer.menuUnmarkPhysical')
-          : this.t.translate('metadata.viewer.menuMarkPhysical'),
-        icon: isPhysical ? 'pi pi-times-circle' : 'pi pi-book',
-        command: () => {
-          this.bookService.togglePhysicalFlag(book.id, !isPhysical).subscribe();
-        }
-      });
-    }
-
-    if (permissions?.canUpload || permissions?.admin) {
-      items.push({
-        label: this.t.translate('metadata.viewer.menuUploadFile'),
-        icon: 'pi pi-upload',
-        command: () => {
-          void this.bookDialogHelperService.openAdditionalFileUploaderDialog(book).catch(() => undefined);
-        },
-      });
-    }
-
-    const hasFiles = this.hasAnyFiles(book);
-
-    if (hasFiles && (permissions?.canManageLibrary || permissions?.admin) && appSettings?.diskType === 'LOCAL') {
-      items.push({
-        label: this.t.translate('metadata.viewer.menuOrganizeFiles'),
-        icon: 'pi pi-arrows-h',
-        command: () => {
-          void this.openFileMoverDialog(book.id).catch(() => undefined);
-        },
-      });
-    }
-
-    if (hasFiles && (permissions?.canEmailBook || permissions?.admin)) {
-      items.push({
-        label: this.t.translate('metadata.viewer.menuSendBook'),
-        icon: 'pi pi-send',
-        items: [
-          {
-            label: this.t.translate('metadata.viewer.menuQuickSend'),
-            icon: 'pi pi-bolt',
-            command: () => this.quickSend(book)
-          },
-          {
-            label: this.t.translate('metadata.viewer.menuCustomSend'),
-            icon: 'pi pi-cog',
-            command: () => {
-              void this.bookDialogHelperService.openCustomSendDialog(book).catch(() => undefined);
-            }
-          }
-        ]
-      });
-    }
-
-    const isSingleFileBook = hasFiles && !book.alternativeFormats?.length;
-    const library = this.libraryService.findLibraryById(book.libraryId);
-    const isMultiFormatLibrary = !library?.allowedFormats?.length || library.allowedFormats.length > 1;
-    if (isSingleFileBook && isMultiFormatLibrary && (permissions?.canManageLibrary || permissions?.admin)) {
-      items.push({
-        label: this.t.translate('metadata.viewer.menuAttachToAnotherBook'),
-        icon: 'pi pi-link',
-        command: () => {
-          void this.bookDialogHelperService.openBookFileAttacherDialog(book).catch(() => undefined);
-        },
-      });
-    }
-
     if (permissions?.canDeleteBook || permissions?.admin) {
-      const deleteFormatItems: MenuItem[] = [];
-      const hasMultipleFormats = (book.alternativeFormats?.length ?? 0) > 0;
-
-      if (book.primaryFile) {
-        const extension = this.getFileExtension(book.primaryFile.filePath);
-        const isPrimaryOnly = !hasMultipleFormats;
-        const truncatedName = this.truncateFileName(book.primaryFile.fileName, 25);
-        deleteFormatItems.push({
-          label: `${truncatedName} (${this.formatFileSize(book.primaryFile)}) [Primary]`,
-          icon: this.getFileIcon(extension),
-          tooltipOptions: {tooltipLabel: book.primaryFile.fileName, tooltipPosition: 'left'},
-          command: () => this.deleteBookFile(book, book.primaryFile!.id, book.primaryFile!.fileName || 'file', true, isPrimaryOnly)
-        });
-      }
-
-      if (book.alternativeFormats?.length) {
-        book.alternativeFormats.forEach(format => {
-          const extension = this.getFileExtension(format.filePath);
-          const truncatedName = this.truncateFileName(format.fileName, 25);
-          deleteFormatItems.push({
-            label: `${truncatedName} (${this.formatFileSize(format)})`,
-            icon: this.getFileIcon(extension),
-            tooltipOptions: {tooltipLabel: format.fileName, tooltipPosition: 'left'},
-            command: () => this.deleteBookFile(book, format.id, format.fileName || 'file', false, false)
-          });
-        });
-      }
-
-      if (deleteFormatItems.length > 0) {
-        items.push({
-          label: this.t.translate('metadata.viewer.menuDeleteFileFormats'),
-          icon: 'pi pi-file',
-          items: deleteFormatItems
-        });
-      }
-
-      if (book.supplementaryFiles?.length) {
-        const deleteSupplementaryItems: MenuItem[] = [];
-        book.supplementaryFiles.forEach(file => {
-          const extension = this.getFileExtension(file.filePath);
-          const truncatedName = this.truncateFileName(file.fileName, 25);
-          deleteSupplementaryItems.push({
-            label: `${truncatedName} (${this.formatFileSize(file)})`,
-            icon: this.getFileIcon(extension),
-            tooltipOptions: {tooltipLabel: file.fileName, tooltipPosition: 'left'},
-            command: () => this.deleteAdditionalFile(book.id, file.id, file.fileName || 'file')
-          });
-        });
-
-        items.push({
-          label: this.t.translate('metadata.viewer.menuDeleteSupplementaryFiles'),
-          icon: 'pi pi-paperclip',
-          items: deleteSupplementaryItems
-        });
-      }
-
       const allFormats: string[] = [];
       if (book.primaryFile?.fileName) {
         allFormats.push(book.primaryFile.fileName);
@@ -415,7 +288,7 @@ export class MetadataViewerComponent implements OnInit, AfterViewChecked {
         if (f.fileName) allFormats.push(f.fileName);
       });
 
-      const isPhysical = !hasFiles;
+      const isPhysical = !this.hasAnyFiles(book);
       const fileListMessage = allFormats.length > 0
         ? `\n\nThe following files will be permanently deleted:\n• ${allFormats.join('\n• ')}`
         : '';

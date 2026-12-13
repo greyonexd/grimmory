@@ -466,16 +466,16 @@ export function bookColumn(key: BookColumnKey): ColumnEntry {
 
 export const COLUMNS: readonly ColumnEntry[] = COLUMN_ORDER.map(bookColumn);
 
-export function injectHiddenProviderFieldKeys(): Signal<ReadonlySet<string>> {
+export function injectHiddenBookFieldKeys(): Signal<ReadonlySet<string>> {
   const appSettingsService = inject(AppSettingsService);
   const fields: readonly BookBrowseField[] = FIELDS;
   return computed(() => {
     const enabled = appSettingsService.appSettings()?.metadataProviderSpecificFields;
-    if (!enabled) {
-      return new Set();
-    }
-    return new Set(fields
-      .filter(field => field.providerKey && !enabled[field.providerKey])
-      .flatMap(field => [field.facet?.key, field.sort?.key, field.column?.key].filter(key => key !== undefined)));
+    return new Set<string>([
+      'file_type', 'file_size', 'fileName', 'fileSizeKb', 'narrator', 'readingProgress',
+      ...fields
+        .filter(field => field.providerKey && enabled && !enabled[field.providerKey])
+        .flatMap(field => [field.facet?.key, field.sort?.key, field.column?.key].filter(key => key !== undefined)),
+    ]);
   });
 }

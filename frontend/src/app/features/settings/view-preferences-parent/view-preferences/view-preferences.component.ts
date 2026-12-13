@@ -30,7 +30,7 @@ import {bookCardDetailOptions, bookSortOptions, bookSortTermsFromCriteria} from 
 import {entityViewSortCriteria, entityViewSortPatch} from '../../user-management/entity-view-preferences';
 import {type BrowseMultiSortDialogResult} from '../../../../shared/browse/multi-sort-dialog.component';
 import {BrowseMultiSortEditorComponent} from '../../../../shared/browse/multi-sort-editor.component';
-import {BOOK_FIELDS, injectHiddenProviderFieldKeys, type BookDetailLineSortKey} from '../../../book/browse/book-browse-fields';
+import {BOOK_FIELDS, injectHiddenBookFieldKeys, type BookDetailLineSortKey} from '../../../book/browse/book-browse-fields';
 
 @Component({
   selector: 'app-view-preferences',
@@ -60,7 +60,7 @@ export class ViewPreferencesComponent implements OnInit {
   private readonly userService = inject(UserService);
   private readonly messageService = inject(MessageService);
   private readonly dialogLauncher = inject(DialogLauncherService);
-  private readonly hiddenProviderFields = injectHiddenProviderFieldKeys();
+  private readonly hiddenProviderFields = injectHiddenBookFieldKeys();
 
   entityTypeOptions: {label: string; value: string; translationKey: string}[] = [];
 

@@ -4,7 +4,7 @@ import {lastValueFrom, Observable} from 'rxjs';
 import {tap} from 'rxjs/operators';
 import {injectQuery, queryOptions, QueryClient} from '@tanstack/angular-query';
 
-import {Shelf} from '../model/shelf.model';
+import {Shelf, isCatalogShelf} from '../model/shelf.model';
 import {shelfQueryKeys} from '../../shelf/data/shelf-query-keys';
 import {invalidateAllBookCaches} from './legacy-book-cache';
 import {SHELVES_QUERY_KEY} from './shelf-query-keys';
@@ -30,7 +30,7 @@ export class ShelfService {
     enabled: !!this.token(),
   }));
 
-  readonly shelves = computed(() => this.shelvesQuery.data() ?? []);
+  readonly shelves = computed(() => (this.shelvesQuery.data() ?? []).filter(isCatalogShelf));
 
   readonly shelvesError = computed<string | null>(() => {
     if (!this.token() || !this.shelvesQuery.isError()) {

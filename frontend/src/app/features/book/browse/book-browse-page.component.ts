@@ -34,7 +34,7 @@ import {BookNavigationService} from '../service/book-navigation.service';
 import {LibraryService} from '../service/library.service';
 import {BookBrowseBulkBarComponent} from './book-browse-bulk-bar.component';
 import {BookBrowseDetailLineService} from './book-browse-detail-line.service';
-import {BOOK_FIELDS, injectHiddenProviderFieldKeys, type BookDetailLineSortKey} from './book-browse-fields';
+import {BOOK_FIELDS, injectHiddenBookFieldKeys, type BookDetailLineSortKey} from './book-browse-fields';
 import {createBookBrowseLabels} from './book-browse-labels';
 import {createBookBrowsePreferences} from './book-browse-preferences';
 import {bookBrowseScope, bookBrowseScopeHiddenFacetKeys, bookBrowseScopePreferenceContext} from './book-browse-scope';
@@ -82,7 +82,7 @@ export class BookBrowsePageComponent {
   private readonly pendingReadStatuses = injectPendingBookReadStatuses();
   private readonly pendingProgressResets = injectPendingBookProgressResets();
   protected readonly pendingDeletions = injectPendingBookDeletions();
-  private readonly hiddenProviderFields = injectHiddenProviderFieldKeys();
+  private readonly hiddenProviderFields = injectHiddenBookFieldKeys();
   protected readonly messages = BOOK_BROWSE_MESSAGES;
 
   private readonly tableRef = viewChild(BookBrowseTableComponent);

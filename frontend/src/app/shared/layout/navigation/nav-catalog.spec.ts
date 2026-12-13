@@ -16,7 +16,6 @@ describe('nav-catalog', () => {
       'allBooks',
       'series',
       'authors',
-      'notebook',
     ]);
   });
 
@@ -26,7 +25,6 @@ describe('nav-catalog', () => {
       'allBooks',
       'series',
       'authors',
-      'notebook',
       'settings',
     ]);
 
@@ -40,30 +38,24 @@ describe('nav-catalog', () => {
       'allBooks',
       'series',
       'authors',
-      'notebook',
       'settings',
-      'libraryStats',
-      'readingStats',
-      'metadataManager',
-      'bookdrop',
     ]);
   });
 
   it('looks up a single page nav item by id, gated by permissions', () => {
     expect(findPageNavItem('dashboard', translate, {})?.id).toBe('dashboard');
     expect(findPageNavItem('bookdrop', translate, {})).toBeNull();
-    expect(findPageNavItem('bookdrop', translate, { canAccessBookdrop: true })?.id).toBe('bookdrop');
+    expect(findPageNavItem('bookdrop', translate, { canAccessBookdrop: true })).toBeNull();
     expect(findPageNavItem('metadataManager', translate, { canManageLibrary: true })).toBeNull();
-    expect(findPageNavItem('metadataManager', translate, { canEditMetadata: true })?.id).toBe('metadataManager');
+    expect(findPageNavItem('metadataManager', translate, { canEditMetadata: true })).toBeNull();
     expect(findPageNavItem('unknown', translate, {})).toBeNull();
   });
 
   it('gates quick actions by permission while preserving the always-available actions', () => {
     const handlers = {
-      createLibrary: vi.fn(),
+      addByIsbn: vi.fn(),
       createShelf: vi.fn(),
       createMagicShelf: vi.fn(),
-      uploadBook: vi.fn(),
     };
 
     expect(buildQuickActionNavItems(translate, {}, handlers).map((item) => item.id)).toEqual([
@@ -75,10 +67,9 @@ describe('nav-catalog', () => {
       canManageLibrary: true,
       canUpload: true,
     }, handlers).map((item) => item.id)).toEqual([
-      'createLibrary',
+      'addByIsbn',
       'createShelf',
       'createMagicShelf',
-      'uploadBook',
     ]);
   });
 });

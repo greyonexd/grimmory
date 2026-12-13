@@ -11,10 +11,9 @@ export interface ShellNavPermissions {
 }
 
 export interface ShellActionHandlers {
-  createLibrary: () => void;
+  addByIsbn: () => void;
   createShelf: () => void;
   createMagicShelf: () => void;
-  uploadBook: () => void;
 }
 
 type TranslateFn = (key: string) => string;
@@ -38,26 +37,6 @@ interface ActionDefinition {
 
 function canManageLibraries(permissions: ShellNavPermissions): boolean {
   return !!permissions.admin || !!permissions.canManageLibrary;
-}
-
-function canAccessLibraryStats(permissions: ShellNavPermissions): boolean {
-  return !!permissions.admin || !!permissions.canAccessLibraryStats;
-}
-
-function canAccessUserStats(permissions: ShellNavPermissions): boolean {
-  return !!permissions.admin || !!permissions.canAccessUserStats;
-}
-
-function canAccessBookdrop(permissions: ShellNavPermissions): boolean {
-  return !!permissions.admin || !!permissions.canAccessBookdrop;
-}
-
-function canEditMetadata(permissions: ShellNavPermissions): boolean {
-  return !!permissions.admin || !!permissions.canEditMetadata;
-}
-
-function canUploadBooks(permissions: ShellNavPermissions): boolean {
-  return !!permissions.admin || !!permissions.canUpload;
 }
 
 const HOME_PAGE_DEFINITIONS: readonly PageDefinition[] = [
@@ -88,12 +67,6 @@ const HOME_PAGE_DEFINITIONS: readonly PageDefinition[] = [
     routerLink: ['/authors'],
     type: 'authors',
   },
-  {
-    id: 'notebook',
-    labelKey: 'layout.menu.notebook',
-    icon: 'notebook-pen',
-    routerLink: ['/notebook'],
-  },
 ] as const;
 
 const SECONDARY_PAGE_DEFINITIONS: readonly PageDefinition[] = [
@@ -103,42 +76,14 @@ const SECONDARY_PAGE_DEFINITIONS: readonly PageDefinition[] = [
     icon: 'settings',
     routerLink: ['/settings'],
   },
-  {
-    id: 'libraryStats',
-    labelKey: 'layout.menu.libraryStats',
-    icon: 'chart-line',
-    routerLink: ['/library-stats'],
-    isVisible: canAccessLibraryStats,
-  },
-  {
-    id: 'readingStats',
-    labelKey: 'layout.menu.readingStats',
-    icon: 'chart-column',
-    routerLink: ['/reading-stats'],
-    isVisible: canAccessUserStats,
-  },
-  {
-    id: 'metadataManager',
-    labelKey: 'layout.menu.metadataManager',
-    icon: 'tags',
-    routerLink: ['/metadata-manager'],
-    isVisible: canEditMetadata,
-  },
-  {
-    id: 'bookdrop',
-    labelKey: 'layout.menu.bookdrop',
-    icon: 'inbox',
-    routerLink: ['/bookdrop'],
-    isVisible: canAccessBookdrop,
-  },
 ] as const;
 
-const CREATE_ACTION_DEFINITIONS: readonly ActionDefinition[] = [
+const ACTION_DEFINITIONS: readonly ActionDefinition[] = [
   {
-    id: 'createLibrary',
-    labelKey: 'layout.menu.createLibrary',
-    icon: 'folder',
-    run: (handlers) => handlers.createLibrary,
+    id: 'addByIsbn',
+    labelKey: 'catalog.add',
+    icon: 'plus',
+    run: (handlers) => handlers.addByIsbn,
     isVisible: canManageLibraries,
   },
   {
@@ -152,17 +97,6 @@ const CREATE_ACTION_DEFINITIONS: readonly ActionDefinition[] = [
     labelKey: 'layout.menu.createMagicShelf',
     icon: 'sparkles',
     run: (handlers) => handlers.createMagicShelf,
-  },
-] as const;
-
-const ACTION_DEFINITIONS: readonly ActionDefinition[] = [
-  ...CREATE_ACTION_DEFINITIONS,
-  {
-    id: 'uploadBook',
-    labelKey: 'layout.menu.uploadBook',
-    icon: 'upload',
-    run: (handlers) => handlers.uploadBook,
-    isVisible: canUploadBooks,
   },
 ] as const;
 

@@ -2,6 +2,7 @@
   "catalog": {
     "title": "Leyendo",
     "add": "Añadir por ISBN",
+    "addMenu": "Añadir",
     "emptyReading": "Cuando marques un libro como «Leyendo» o «Releyendo», aparecerá aquí.",
     "allReading": "Ver todas mis lecturas en curso"
   },
@@ -438,39 +439,39 @@
     "description": "Personaliza cómo se muestran los libros en tu biblioteca, incluyendo el diseño de cuadrícula, opciones de ordenación y comportamiento de la barra lateral.",
     "saveFailedDetail": "",
     "language": {
-      "label": "",
-      "savedDetail": ""
+      "label": "Idioma",
+      "savedDetail": "Idioma guardado."
     },
     "uiFont": {
-      "label": "",
-      "accessibleLabel": "",
-      "savedDetail": ""
+      "label": "Tipografía",
+      "accessibleLabel": "Usar letra de alta legibilidad",
+      "savedDetail": "Tipografía guardada."
     },
     "theme": {
-      "sectionTitle": "",
-      "sectionDesc": "",
-      "oledDarkMode": "",
-      "savedDetail": "",
+      "sectionTitle": "Aspecto e idioma",
+      "sectionDesc": "Elige cómo quieres ver tu catálogo.",
+      "oledDarkMode": "Negro puro en modo oscuro",
+      "savedDetail": "Preferencias guardadas.",
       "syncSavedDetail": "",
-      "customPrimaryOptionLabel": "",
+      "customPrimaryOptionLabel": "Color personalizado {{color}}",
       "customPrimaryColors": {
-        "red": "",
-        "orange": "",
-        "amber": "",
-        "yellow": "",
-        "lime": "",
-        "green": "",
-        "emerald": "",
-        "teal": "",
-        "cyan": "",
-        "sky": "",
-        "blue": "",
-        "indigo": "",
-        "violet": "",
-        "purple": "",
-        "fuchsia": "",
-        "pink": "",
-        "rose": ""
+        "red": "Rojo",
+        "orange": "Naranja",
+        "amber": "Ámbar",
+        "yellow": "Amarillo",
+        "lime": "Lima",
+        "green": "Verde",
+        "emerald": "Esmeralda",
+        "teal": "Verde azulado",
+        "cyan": "Cian",
+        "sky": "Celeste",
+        "blue": "Azul",
+        "indigo": "Índigo",
+        "violet": "Violeta",
+        "purple": "Morado",
+        "fuchsia": "Fucsia",
+        "pink": "Rosa",
+        "rose": "Rosa intenso"
       }
     },
     "dashboardScrollers": {
@@ -1784,7 +1785,7 @@
       "documentation": "Documentación",
       "profile": "Perfil",
       "logout": "Cerrar Sesión",
-      "toggleNavigation": ""
+      "toggleNavigation": "Abrir navegación"
     },
     "closeNavigation": "Cerrar navegación",
     "pageHeader": {

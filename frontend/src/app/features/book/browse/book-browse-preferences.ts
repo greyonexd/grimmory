@@ -29,7 +29,7 @@ import {
   normalizeBookColumnPreferences,
   type BookBrowseColumnVisibilityChange,
 } from './book-browse-columns';
-import {injectHiddenProviderFieldKeys, type BookDetailLineSortKey} from './book-browse-fields';
+import {injectHiddenBookFieldKeys, type BookDetailLineSortKey} from './book-browse-fields';
 import {type BookBrowsePreferenceContext} from './book-browse-scope';
 import {bookCardDetailOptions, bookSortTermsFromCriteria} from './book-browse-sort';
 import {type BrowseUrlState, type BrowseViewMode} from '../../../shared/browse/url-state';
@@ -54,7 +54,7 @@ export function createBookBrowsePreferences({context: pageContext, urlState}: Bo
     urlState.view() ?? (entityViewMode(entityViewPreferences(), context()) === 'TABLE' ? 'table' : 'grid'));
   const formatPill = computed(() => entityViewPreferences()?.global.overlayBookType ?? true);
   const seriesCollapsed = linkedSignal(() => entityViewSeriesCollapsed(entityViewPreferences(), context()));
-  const hiddenProviderFields = injectHiddenProviderFieldKeys();
+  const hiddenProviderFields = injectHiddenBookFieldKeys();
   const cardDetailOptions = computed(() => bookCardDetailOptions(hiddenProviderFields()));
   const cardDetail = linkedSignal(() => {
     const key = entityViewCardDetail(entityViewPreferences(), context());

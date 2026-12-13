@@ -6,7 +6,7 @@ import {Button} from '@openng/optimus-ui/button';
 import {Checkbox} from '@openng/optimus-ui/checkbox';
 import {Select} from '@openng/optimus-ui/select';
 import {injectQuery} from '@tanstack/angular-query';
-import {injectHiddenProviderFieldKeys} from '../../../book/browse/book-browse-fields';
+import {injectHiddenBookFieldKeys} from '../../../book/browse/book-browse-fields';
 import {bookSortOptions} from '../../../book/browse/book-browse-sort';
 import {EMPTY_FACET_SELECTION} from '../../../book/data/book-query-params';
 import {BookQueryService} from '../../../book/data/book-query.service';
@@ -46,7 +46,7 @@ export class DashboardPreferencesComponent {
   private readonly bookQuery = inject(BookQueryService);
   private readonly translocoService = inject(TranslocoService);
   private readonly shelvesQuery = injectQuery(() => this.shelfQuery.shelves());
-  private readonly hiddenProviderFields = injectHiddenProviderFieldKeys();
+  private readonly hiddenProviderFields = injectHiddenBookFieldKeys();
   private readonly sortTokensQuery = injectQuery(() =>
     this.bookQuery.facetIndex({facets: EMPTY_FACET_SELECTION}));
   private readonly sortOptions = computed(() =>

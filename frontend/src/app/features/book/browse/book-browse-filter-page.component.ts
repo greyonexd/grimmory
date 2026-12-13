@@ -5,7 +5,7 @@ import {createBrowseFilterPage} from '../../../shared/browse/filter-page';
 import {BrowseFilterPageComponent} from '../../../shared/browse/filter-page.component';
 import {createBrowseUrlState} from '../../../shared/browse/url-state';
 import {BookQueryService} from '../data/book-query.service';
-import {BOOK_FIELDS, injectHiddenProviderFieldKeys} from './book-browse-fields';
+import {BOOK_FIELDS, injectHiddenBookFieldKeys} from './book-browse-fields';
 import {createBookBrowseLabels} from './book-browse-labels';
 import {bookBrowseScope, bookBrowseScopeHiddenFacetKeys} from './book-browse-scope';
 
@@ -23,7 +23,7 @@ import {bookBrowseScope, bookBrowseScopeHiddenFacetKeys} from './book-browse-sco
 export class BookBrowseFilterPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly bookQuery = inject(BookQueryService);
-  private readonly hiddenProviderFields = injectHiddenProviderFieldKeys();
+  private readonly hiddenProviderFields = injectHiddenBookFieldKeys();
   private readonly scope = computed(() =>
     bookBrowseScope(this.route.snapshot.paramMap, this.route.snapshot.data),
   );

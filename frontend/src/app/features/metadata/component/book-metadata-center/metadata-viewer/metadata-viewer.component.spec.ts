@@ -324,12 +324,6 @@ describe('MetadataViewerComponent', () => {
     const otherItems = component.otherItems();
     expect(otherItems.map(item => item.separator ? 'separator' : item.label)).toEqual([
       'metadata.viewer.menuShelf',
-      'metadata.viewer.menuMarkPhysical',
-      'metadata.viewer.menuUploadFile',
-      'metadata.viewer.menuOrganizeFiles',
-      'metadata.viewer.menuSendBook',
-      'metadata.viewer.menuDeleteFileFormats',
-      'metadata.viewer.menuDeleteSupplementaryFiles',
       'metadata.viewer.menuDeleteBookAllFiles',
     ]);
 
@@ -337,27 +331,7 @@ describe('MetadataViewerComponent', () => {
     expect(openShelfAssignerDialog).toHaveBeenCalledWith(richBook, null);
 
     runMenuCommand(otherItems[1].command);
-    expect(togglePhysicalFlag).toHaveBeenCalledWith(21, true);
-
-    runMenuCommand(otherItems[2].command);
-    expect(openAdditionalFileUploaderDialog).toHaveBeenCalledWith(richBook);
-
-    runMenuCommand(otherItems[3].command);
-    expect(openFileMoverDialog).toHaveBeenCalledWith(new Set([21]));
-
-    const sendBookItem = otherItems[4];
-    runMenuCommand(sendBookItem.items?.[0].command);
-    expect(emailBookQuick).toHaveBeenCalledWith(21);
-    runMenuCommand(sendBookItem.items?.[1].command);
-    expect(openCustomSendDialog).toHaveBeenCalledWith(richBook);
-
-    const deleteFormatItems = otherItems[5].items ?? [];
-    runMenuCommand(deleteFormatItems[0].command);
-    expect(confirm).toHaveBeenCalled();
-
-    const deleteSupplementaryItems = otherItems[6].items ?? [];
-    runMenuCommand(deleteSupplementaryItems[0].command);
-    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(confirm).toHaveBeenCalledTimes(1);
   });
 
   it('chooses confirmation copy for file deletion branches and runs the accept callbacks', () => {

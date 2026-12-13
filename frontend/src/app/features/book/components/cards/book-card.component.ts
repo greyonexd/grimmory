@@ -14,7 +14,6 @@ import {TranslocoPipe, TranslocoService} from '@jsverse/transloco';
 import {
   LucideArrowRight,
   LucideBookOpen,
-  LucideDynamicIcon,
   LucideEllipsisVertical,
   LucidePlay,
 } from '@lucide/angular';
@@ -69,7 +68,6 @@ export function bookCardCoverSrc(
     AppTooltipDirective,
     CardMenuDirective,
     CardSelectionComponent,
-    LucideDynamicIcon,
     LucideEllipsisVertical,
   ],
   host: {class: 'block'},

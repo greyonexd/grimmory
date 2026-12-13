@@ -26,7 +26,7 @@
         </span>
       }
 
-      @if (formatPillVisible() && formatLabel(); as format) {
+      @if (isSeries() && formatPillVisible() && formatLabel(); as format) {
         <span [class]="formatPillClass()" data-testid="format-pill">{{ format }}</span>
       }
 
@@ -61,17 +61,6 @@
 
       @if (bookOverlays() && !selectionActive()) {
         <div [class]="overlayClass" data-testid="overlay">
-          @if (hasPrimaryFile()) {
-            <button
-              type="button"
-              [class]="actionClass + ' relative h-7 min-w-0 flex-1 flex-wrap content-start overflow-hidden px-1.5'"
-              [attr.aria-label]="actionText()"
-              (click)="onAction($event)"
-            >
-              <span class="flex h-7 shrink-0 items-center"><svg [lucideIcon]="actionIcon()" class="size-3.5"></svg></span>
-              <span class="flex h-7 shrink-0 items-center whitespace-nowrap" aria-hidden="true">{{ actionText() }}</span>
-            </button>
-          }
           <button
             type="button"
             [class]="actionClass + ' size-7 flex-none'"

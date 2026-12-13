@@ -112,30 +112,6 @@ describe('BookBrowseBulkBarComponent', () => {
     expect(bar['bulkMetadataAvailable']()).toBe(false);
   });
 
-  it('requires permission and one library to attach files, and local disk to organize files', () => {
-    currentUser.set(user({canManageLibrary: true}));
-    const bar = mount([book(1, 1), book(2, 2)], [1, 2]);
-    expect(bar['bulkPermissions']().canAttachFiles).toBe(true);
-    expect(bar['bulkAttachEligible']()).toBe(false);
-
-    fixture.componentRef.setInput('books', [book(1), book(2)]);
-    expect(bar['bulkAttachEligible']()).toBe(true);
-
-    fixture.componentRef.setInput('books', [book(1)]);
-    expect(bar['bulkAttachEligible']()).toBe(false);
-
-    currentUser.set(user({canMoveOrganizeFiles: true}));
-    expect(bar['bulkPermissions']().canAttachFiles).toBe(false);
-    appSettings.set({diskType: 'S3'});
-    expect(bar['bulkPermissions']().canOrganizeFiles).toBe(false);
-
-    appSettings.set({diskType: 'LOCAL'});
-    expect(bar['bulkPermissions']().canOrganizeFiles).toBe(true);
-
-    currentUser.set(user({}));
-    expect(bar['bulkPermissions']().canOrganizeFiles).toBe(false);
-  });
-
   it('offers only the current user shelves for bulk assignment', async () => {
     currentUser.set(user({}, 7));
     shelves = [

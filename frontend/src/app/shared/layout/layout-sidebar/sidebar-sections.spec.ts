@@ -9,7 +9,6 @@ import {
   buildLibrarySection,
   buildMagicShelfSection,
   buildShelfSection,
-  buildToolsSection,
 } from './sidebar-sections';
 
 const translate = (key: string): string => key;
@@ -45,7 +44,7 @@ describe('buildHomeSection', () => {
     expect(section.id).toBe('home');
     expect(section.expandable).toBe(true);
     expect(section.items?.map((item) => item.id)).toEqual([
-      'dashboard', 'allBooks', 'series', 'authors', 'notebook',
+      'dashboard', 'allBooks', 'series', 'authors',
     ]);
 
     const counts = Object.fromEntries(
@@ -56,31 +55,7 @@ describe('buildHomeSection', () => {
       allBooks: undefined,
       series: 3,
       authors: 7,
-      notebook: undefined,
     });
-  });
-});
-
-describe('buildToolsSection', () => {
-  it('returns no section when the user has no tool permissions', () => {
-    expect(buildToolsSection(translate, {})).toEqual([]);
-  });
-
-  it('builds a permission-gated tools section', () => {
-    const [section] = buildToolsSection(translate, {
-      canAccessLibraryStats: true,
-      canEditMetadata: true,
-      canAccessBookdrop: true,
-      canAccessUserStats: true,
-    });
-
-    expect(section.id).toBe('tools');
-    expect(section.expandable).toBe(true);
-    expect(section.items.map((item) => item.id)).toEqual([
-      'libraryStats',
-      'metadataManager',
-      'bookdrop',
-    ]);
   });
 });
 
@@ -168,7 +143,7 @@ describe('buildShelfSection', () => {
     });
   });
 
-  it('pins the Kobo shelf directly after Unshelved when marked as the system shelf', () => {
+  it('omits the device-managed Kobo shelf', () => {
     const shelves = [
       shelf({ id: 1, name: 'Reading' }),
       shelf({ id: 2, name: 'Kobo', systemKey: 'kobo' }),
@@ -177,9 +152,7 @@ describe('buildShelfSection', () => {
     const [section] = buildShelfSection(shelves, sort, translate);
 
     expect(section.items?.map((item) => item.label))
-      .toEqual(['layout.menu.unshelved', 'Kobo', 'Archive', 'Reading']);
-    expect(section.items?.find((item) => item.label === 'Kobo')?.menuTarget)
-      .toEqual({type: 'shelf', entity: shelves[1]});
+      .toEqual(['layout.menu.unshelved', 'Archive', 'Reading']);
   });
 
   it('keeps the standard ordering when no shelf is marked for pinning', () => {

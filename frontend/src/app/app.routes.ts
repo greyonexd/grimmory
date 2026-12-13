@@ -52,7 +52,7 @@ export const routes: Routes = [
       {path: 'dashboard/classic', redirectTo: 'dashboard', pathMatch: 'full'},
       {path: 'dashboard/:rowId/books', resolve: {browseScope: dashboardRowScopeResolver}, children: bookBrowseRoutes()},
       {path: 'all-books', children: bookBrowseRoutes()},
-      {path: 'settings', loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent)},
+      {path: 'settings', loadComponent: () => import('./features/catalog/catalog-settings.component').then(m => m.CatalogSettingsComponent)},
       {path: 'library/:libraryId/books', canActivateChild: [validBookBrowseScope], children: bookBrowseRoutes()},
       {path: 'shelf/:shelfId/books', canActivateChild: [validBookBrowseScope], children: bookBrowseRoutes()},
       {path: 'unshelved-books', data: {browseScope: UNSHELVED_BROWSE_SCOPE}, children: bookBrowseRoutes()},

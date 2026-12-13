@@ -6,6 +6,7 @@ import {API_CONFIG} from '../../../core/config/api-config';
 import {httpGet, QUERY_DEFAULTS} from '../../../core/data/query-transport';
 import {AuthService} from '../../../shared/service/auth.service';
 import {shelfQueryKeys} from './shelf-query-keys';
+import {isCatalogShelf} from '../../book/model/shelf.model';
 import type {MagicShelf, Shelf} from './shelf-query.models';
 
 @Service()
@@ -28,6 +29,7 @@ export class ShelfQueryService {
     return queryOptions({
       queryKey: shelfQueryKeys.shelves(),
       queryFn: ({signal}) => httpGet<readonly Shelf[]>(this.http, this.shelvesUrl, signal),
+      select: (shelves: readonly Shelf[]) => shelves.filter(isCatalogShelf),
       ...QUERY_DEFAULTS,
     });
   }

@@ -225,10 +225,9 @@ export class CommandPaletteService {
     const user = this.userService.currentUser();
     if (!user) return [];
     return buildQuickActionNavItems(this.translate, user.permissions, {
-      createLibrary: () => void this.dialogLauncherService.openLibraryCreateDialog().catch(() => undefined),
+      addByIsbn: () => void this.bookDialogHelperService.openAddPhysicalBookDialog().catch(() => undefined),
       createShelf: () => void this.bookDialogHelperService.openShelfCreatorDialog().catch(() => undefined),
       createMagicShelf: () => void this.dialogLauncherService.openMagicShelfCreateDialog().catch(() => undefined),
-      uploadBook: () => void this.dialogLauncherService.openFileUploadDialog().catch(() => undefined),
     }).map((item) => this.toPaletteNavItem(item, 'action'));
   });
 

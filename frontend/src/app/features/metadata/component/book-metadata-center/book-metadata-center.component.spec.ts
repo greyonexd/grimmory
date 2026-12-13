@@ -6,8 +6,6 @@ import {BehaviorSubject, Subject} from 'rxjs';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {createQueryClientHarness} from '../../../../core/testing/query-testing';
-import {AppSettings, type MetadataPersistenceSettings} from '../../../../shared/model/app-settings.model';
-import {AppSettingsService} from '../../../../shared/service/app-settings.service';
 import {BookMetadataHostService} from '../../../../shared/service/book-metadata-host.service';
 import {Book} from '../../../book/model/book.model';
 import {BookService} from '../../../book/service/book.service';
@@ -16,7 +14,6 @@ import {BookMetadataCenterComponent} from './book-metadata-center.component';
 import {TranslocoService} from '@jsverse/transloco';
 
 describe('BookMetadataCenterComponent', () => {
-  let appSettingsSignal: WritableSignal<AppSettings | null>;
   let currentUserSignal: WritableSignal<{permissions?: {admin?: boolean; canEditMetadata?: boolean}} | null>;
   let queryParamMapSubject: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let routerNavigate: ReturnType<typeof vi.fn>;
@@ -24,7 +21,6 @@ describe('BookMetadataCenterComponent', () => {
   beforeEach(() => {
     const queryClientHarness = createQueryClientHarness();
 
-    appSettingsSignal = signal<AppSettings | null>(null);
     currentUserSignal = signal({permissions: {admin: true, canEditMetadata: true}});
     queryParamMapSubject = new BehaviorSubject(convertToParamMap({}));
     routerNavigate = vi.fn();
@@ -50,32 +46,16 @@ describe('BookMetadataCenterComponent', () => {
           }
         },
         {provide: UserService, useValue: {currentUser: currentUserSignal}},
-        {provide: AppSettingsService, useValue: {appSettings: appSettingsSignal}},
         {provide: BookMetadataHostService, useValue: {bookSwitches$: new Subject<number>()}},
         {provide: TranslocoService, useValue: {translate: (key: string) => key}},
       ],
     });
   });
 
-  it('shows the sidecar tab only when sidecar JSON is enabled', () => {
-    const component = TestBed.runInInjectionContext(() => new BookMetadataCenterComponent());
-    TestBed.flushEffects();
-
-    expect(component.canShowSidecarTab).toBe(false);
-
-    appSettingsSignal.set(buildSettings({sidecarEnabled: true}));
-
-    expect(component.canShowSidecarTab).toBe(true);
-
-    appSettingsSignal.set(buildSettings({sidecarEnabled: false}));
-
-    expect(component.canShowSidecarTab).toBe(false);
-  });
-
-  it('falls back to the view tab when the query param is invalid', () => {
+  it('falls back to the view tab for a saved file settings link', () => {
     const component = TestBed.runInInjectionContext(() => new BookMetadataCenterComponent());
 
-    queryParamMapSubject.next(convertToParamMap({tab: 'missing'}));
+    queryParamMapSubject.next(convertToParamMap({tab: 'sidecar'}));
     component.ngOnInit();
 
     expect(component.tab).toBe('view');
@@ -103,33 +83,3 @@ describe('BookMetadataCenterComponent', () => {
     });
   });
 });
-
-function buildSettings({
-  diskType = 'LOCAL',
-  sidecarEnabled,
-}: {
-  diskType?: AppSettings['diskType'];
-  sidecarEnabled: boolean;
-}): AppSettings {
-  const metadataPersistenceSettings: MetadataPersistenceSettings = {
-    moveFilesToLibraryPattern: false,
-    convertCbrCb7ToCbz: false,
-    saveToOriginalFile: {
-      epub: {enabled: false, maxFileSizeInMb: 250},
-      pdf: {enabled: false, maxFileSizeInMb: 250},
-      cbx: {enabled: false, maxFileSizeInMb: 250},
-      audiobook: {enabled: false, maxFileSizeInMb: 1000},
-    },
-    sidecarSettings: {
-      enabled: sidecarEnabled,
-      writeOnUpdate: false,
-      writeOnScan: false,
-      includeCoverFile: false,
-    },
-  };
-
-  return {
-    diskType,
-    metadataPersistenceSettings,
-  } as AppSettings;
-}

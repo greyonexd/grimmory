@@ -1,7 +1,6 @@
 import {ChangeDetectionStrategy, Component, computed, inject, input} from '@angular/core';
 import {TranslocoPipe} from '@jsverse/transloco';
 
-import {AppMenuComponent} from '../../../../shared/ui/menu/app-menu.component';
 import {AppMenuItemComponent} from '../../../../shared/ui/menu/app-menu-item.component';
 import {AppMenuSectionComponent} from '../../../../shared/ui/menu/app-menu-section.component';
 import {AppMenuSeparatorComponent} from '../../../../shared/ui/menu/app-menu-separator.component';
@@ -35,7 +34,6 @@ export function libraryShelfMenuAvailable(
   host: {class: 'contents'},
   imports: [
     TranslocoPipe,
-    AppMenuComponent,
     AppMenuItemComponent,
     AppMenuSectionComponent,
     AppMenuSeparatorComponent,
@@ -50,34 +48,6 @@ export function libraryShelfMenuAvailable(
         <app-menu-item value="import-isbns" (selected)="actions.importIsbns(current.entity.id)">
           {{ 'book.shelfMenuService.library.bulkIsbnImport' | transloco }}
         </app-menu-item>
-        <app-menu-item value="rescan-library" (selected)="actions.rescanLibrary(current.entity)">
-          {{ 'book.shelfMenuService.library.rescanLibrary' | transloco }}
-        </app-menu-item>
-        <app-menu-separator />
-        <app-menu-item value="manage-library" [submenu]="manageLibraryMenu">
-          {{ 'book.shelfMenuService.library.manageLibrary' | transloco }}
-        </app-menu-item>
-
-        <app-menu
-          #manageLibraryMenu="ngMenu"
-          [ariaLabel]="'book.shelfMenuService.library.manageLibrary' | transloco">
-          <app-menu-item value="edit-library" (selected)="actions.editLibrary(current.entity.id)">
-            {{ 'book.shelfMenuService.library.editLibrary' | transloco }}
-          </app-menu-item>
-          <app-menu-item value="custom-fetch-metadata" (selected)="actions.customFetchLibraryMetadata(current.entity.id)">
-            {{ 'book.shelfMenuService.library.customFetchMetadata' | transloco }}
-          </app-menu-item>
-          <app-menu-item value="auto-fetch-metadata" (selected)="actions.autoFetchLibraryMetadata(current.entity.id)">
-            {{ 'book.shelfMenuService.library.autoFetchMetadata' | transloco }}
-          </app-menu-item>
-          <app-menu-item value="find-duplicates" (selected)="actions.findLibraryDuplicates(current.entity.id)">
-            {{ 'book.shelfMenuService.library.findDuplicates' | transloco }}
-          </app-menu-item>
-          <app-menu-separator />
-          <app-menu-item value="delete-library" variant="destructive" (selected)="actions.deleteLibrary(current.entity)">
-            {{ 'book.shelfMenuService.library.deleteLibrary' | transloco }}
-          </app-menu-item>
-        </app-menu>
       }
       @case ('shelf') {
         @if (current.entity.publicShelf || !canManageShelf()) {

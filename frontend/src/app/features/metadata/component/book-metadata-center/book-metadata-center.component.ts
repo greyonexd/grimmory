@@ -5,7 +5,6 @@ import {UserService} from '../../../settings/user-management/user.service';
 import {Book} from '../../../book/model/book.model';
 import {distinctUntilChanged, filter, map} from 'rxjs/operators';
 import {BookService} from '../../../book/service/book.service';
-import {AppSettingsService} from '../../../../shared/service/app-settings.service';
 import {Tab, TabList, TabPanel, TabPanels, Tabs,} from '@openng/optimus-ui/tabs';
 import {DynamicDialogConfig, DynamicDialogRef} from '@openng/optimus-ui/dynamicdialog';
 import {Button} from '@openng/optimus-ui/button';
@@ -14,7 +13,6 @@ import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
 import {MetadataViewerComponent} from './metadata-viewer/metadata-viewer.component';
 import {MetadataEditorComponent} from './metadata-editor/metadata-editor.component';
 import {MetadataSearcherComponent} from './metadata-searcher/metadata-searcher.component';
-import {SidecarViewerComponent} from './sidecar-viewer/sidecar-viewer.component';
 import {injectQuery} from '@tanstack/angular-query';
 import {PageTitleService} from '../../../../shared/service/page-title.service';
 
@@ -22,7 +20,6 @@ enum BookMetadataTab {
   View = 'view',
   Edit = 'edit',
   Match = 'match',
-  Sidecar = 'sidecar',
 }
 
 @Component({
@@ -38,7 +35,6 @@ enum BookMetadataTab {
     MetadataViewerComponent,
     MetadataEditorComponent,
     MetadataSearcherComponent,
-    SidecarViewerComponent,
     Button,
     TranslocoDirective
   ],
@@ -49,7 +45,6 @@ export class BookMetadataCenterComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly bookService = inject(BookService);
   private readonly userService = inject(UserService);
-  private readonly appSettingsService = inject(AppSettingsService);
   private readonly metadataHostService = inject(BookMetadataHostService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pageTitle = inject(PageTitleService);
@@ -84,14 +79,6 @@ export class BookMetadataCenterComponent implements OnInit {
     const user = this.userService.currentUser();
     return user?.permissions?.admin ?? false;
   });
-  get isPhysical(): boolean { return this.book()?.isPhysical ?? false; }
-  readonly isLocalStorage = computed(() => this.appSettingsService.appSettings()?.diskType === 'LOCAL');
-  get canShowSidecarTab(): boolean {
-    const settings = this.appSettingsService.appSettings();
-    const sidecarEnabled = settings?.metadataPersistenceSettings?.sidecarSettings?.enabled ?? false;
-
-    return (this.admin() || this.canEditMetadata()) && !this.isPhysical && this.isLocalStorage() && sidecarEnabled;
-  }
   private readonly validTabs = Object.values(BookMetadataTab);
 
   get tab(): BookMetadataTab {
@@ -167,8 +154,6 @@ export class BookMetadataCenterComponent implements OnInit {
       case BookMetadataTab.Edit:
       case BookMetadataTab.Match:
         return this.admin() || this.canEditMetadata();
-      case BookMetadataTab.Sidecar:
-        return this.canShowSidecarTab;
       default:
         return false;
     }

@@ -23,7 +23,6 @@ import {AppMenuComponent} from '../../../shared/ui/menu/app-menu.component';
 import {AppMenuItemComponent} from '../../../shared/ui/menu/app-menu-item.component';
 import {AppMenuSeparatorComponent} from '../../../shared/ui/menu/app-menu-separator.component';
 import {AppMenuTriggerDirective} from '../../../shared/ui/menu/app-menu-trigger.directive';
-import {AppSettingsService} from '../../../shared/service/app-settings.service';
 import {
   injectPendingBookDeletions,
   injectPendingBookShelfMembership,
@@ -60,7 +59,6 @@ const NO_OVERFLOW: ReadonlySet<string> = new Set();
 })
 export class BookBrowseBulkBarComponent {
   private readonly userService = inject(UserService);
-  private readonly appSettingsService = inject(AppSettingsService);
   private readonly shelfQuery = inject(ShelfQueryService);
   readonly selection = input.required<BrowseSelection>();
   readonly books = input.required<readonly BookSummary[]>();
@@ -85,14 +83,7 @@ export class BookBrowseBulkBarComponent {
   protected readonly autoSeparatorClass =
     'first:hidden [app-menu-separator+&]:hidden [&:not(:has(~:not(app-menu-separator)))]:hidden';
 
-  protected readonly bulkPermissions = computed(() => {
-    const permissions = bookBulkActionPermissions(this.userService.currentUser()?.permissions);
-    return {
-      ...permissions,
-      canOrganizeFiles: permissions.canOrganizeFiles
-        && this.appSettingsService.appSettings()?.diskType === 'LOCAL',
-    };
-  });
+  protected readonly bulkPermissions = computed(() => bookBulkActionPermissions(this.userService.currentUser()?.permissions));
 
   private readonly selectedLoadedBooks = computed(() => {
     const selection = this.selection();
@@ -135,17 +126,6 @@ export class BookBrowseBulkBarComponent {
       || permissions.canCustomFetchMetadata
       || permissions.canRegenerateCover
       || permissions.canLockUnlockMetadata;
-  });
-  protected readonly bulkAttachEligible = computed(() =>
-    this.allSelectedLoaded()
-      && new Set(this.selectedLoadedBooks().map(book => book.libraryId)).size === 1,
-  );
-  protected readonly moreMenuOnlyItems = computed(() => {
-    const permissions = this.bulkPermissions();
-    return permissions.canResetGrimmoryProgress
-      || permissions.canResetKoreaderProgress
-      || permissions.canOrganizeFiles
-      || permissions.canAttachFiles;
   });
   protected readonly bulkDeleting = computed(() => this.pendingDeletions().size > 0);
 
