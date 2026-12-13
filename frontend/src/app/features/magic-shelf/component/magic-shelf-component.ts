@@ -22,7 +22,7 @@ import {IconDisplayComponent} from '../../../shared/components/icon-display/icon
 import {Tooltip} from '@openng/optimus-ui/tooltip';
 import {FacetSuggestionsDirective} from '../../book/components/facet-suggestions.directive';
 import {ShelfService} from '../../book/service/shelf.service';
-import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
+import {TranslocoDirective, TranslocoService, TranslocoPipe} from '@jsverse/transloco';
 import {Textarea} from '@openng/optimus-ui/textarea';
 import {IconSelection, toIconSelection} from '../../../shared/icons/icon-selection';
 import {METADATA_PROVIDER_FIELDS, METADATA_PROVIDER_SCORE_FIELDS, providerFieldRecord, type MetadataProviderFieldRole, type MetadataProviderScoreFieldName} from '../../../shared/metadata';
@@ -222,7 +222,7 @@ function isRelativeAmount(value: unknown): boolean {
   templateUrl: './magic-shelf-component.html',
   styleUrl: './magic-shelf-component.scss',
   standalone: true,
-  imports: [
+  imports: [TranslocoPipe,
     ReactiveFormsModule,
     FormsModule,
     NgTemplateOutlet,

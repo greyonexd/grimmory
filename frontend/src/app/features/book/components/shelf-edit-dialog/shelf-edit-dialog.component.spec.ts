@@ -35,6 +35,7 @@ describe('ShelfEditDialogComponent', () => {
     shelvesData?: Shelf[];
     updateResult?: Observable<Shelf>;
     iconPickerResult?: IconSelection | null;
+    locale?: 'en' | 'es';
     currentUser?: {permissions: {admin: boolean}} | null;
   } = {}) {
     const shelves = signal<Shelf[]>(options.shelvesData ?? []);
@@ -47,9 +48,13 @@ describe('ShelfEditDialogComponent', () => {
     const getCurrentUser = vi.fn(() => options.currentUser ?? {permissions: {admin: false}});
 
     TestBed.configureTestingModule({
-      imports: [getTranslocoModule()],
+      imports: [getTranslocoModule({
+        langs: {es: {layout: {menu: {favoriteShelf: 'Favoritos'}}}},
+        translocoConfig: {availableLangs: ['en', 'es'], defaultLang: options.locale ?? 'en'},
+        preloadLangs: true,
+      })],
       providers: [
-        {provide: ShelfService, useValue: {shelves, updateShelf}},
+        {provide: ShelfService, useValue: {storedShelves: shelves, updateShelf}},
         {provide: DynamicDialogConfig, useValue: {data: {shelfId: options.shelfId ?? 7}}},
         {provide: DynamicDialogRef, useValue: dialogRef},
         {provide: MessageService, useValue: messageService},
@@ -71,6 +76,15 @@ describe('ShelfEditDialogComponent', () => {
       iconPickerService,
     };
   }
+
+  it('shows the Spanish default shelf label and preserves its stored name on an unrelated edit', () => {
+    const shelf = createShelf({name: 'Favorites', icon: 'heart', iconType: 'LUCIDE'});
+    const {component, updateShelf} = createHarness({shelvesData: [shelf], locale: 'es'});
+    expect(component.shelfName).toBe('Favoritos');
+    component.isPublic = true;
+    component.save();
+    expect(updateShelf).toHaveBeenCalledWith(expect.objectContaining({name: 'Favorites', publicShelf: true}), 7);
+  });
 
   it('hydrates the dialog from a matching Lucide shelf', () => {
     const shelf = createShelf({

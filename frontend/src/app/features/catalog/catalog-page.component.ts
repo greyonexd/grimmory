@@ -40,6 +40,8 @@ export class CatalogPageComponent {
   protected readonly header = computed(() => ({title: this.title()}));
   protected readonly canAdd = computed(() => this.user()?.permissions.admin || this.user()?.permissions.canManageLibrary);
 
+  protected readonly canWishlist = computed(() => this.canAdd() && (this.user()?.permissions.admin || this.user()?.permissions.canEditMetadata));
+
   protected readonly reading = injectQuery(() => this.books.page({
     facets: READING, sort: [{key: 'addedOn', direction: 'desc'}], size: 20,
   }));

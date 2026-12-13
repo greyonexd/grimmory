@@ -1,0 +1,60 @@
+<section *transloco="let t" class="grid max-w-3xl gap-4 py-4">
+  <header class="grid gap-1">
+    <h2 class="m-0 text-xl font-semibold">{{ t('edition.findEdition') }}</h2>
+    <p class="m-0 text-sm text-text-secondary">{{ book().metadata?.title }}{{ book().metadata?.authors?.length ? ' · ' : '' }}{{ book().metadata?.authors?.join(', ') }}</p>
+  </header>
+  <form (ngSubmit)="find()" class="flex flex-wrap items-end gap-2">
+    <label class="grid flex-auto gap-1 text-sm font-medium">
+      ISBN
+      <input pInputText name="isbn" autocomplete="off" placeholder="978…" [ngModel]="rawIsbn()"
+        (ngModelChange)="setIsbn($event)" [disabled]="saving() || !!pendingMove()" />
+    </label>
+    <app-button type="submit" tone="primary" variant="solid" [label]="t('common.search')"
+      [loading]="query.isFetching()" [disabled]="!rawIsbn().trim() || saving() || !!pendingMove() || noProviders() || providersLoading()" />
+  </form>
+  @if (noProviders()) { <p role="status">{{ t('edition.noProviders') }}</p> }
+  @if (search()) {
+    @if (query.isFetching()) { <p class="m-0 text-sm text-text-secondary" role="status">{{ t('edition.searching') }}</p> }
+    @if (query.isError()) { <p role="alert">{{ t('edition.searchFailed') }}</p> }
+    @else if (!query.isFetching() && query.isSuccess() && !results().length) {
+      <p role="status">{{ t('edition.noMatch') }}</p>
+    }
+    @if (results().length) {
+      <fieldset class="m-0 grid min-w-0 gap-2 border-0 p-0" [disabled]="saving() || !!pendingMove()">
+        <legend class="mb-2 font-semibold">{{ t('edition.choose') }}</legend>
+        @for (item of results(); track item.record) {
+          <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 has-[:checked]:border-primary">
+            <input type="radio" name="edition-result" class="mt-2 shrink-0 accent-primary" [checked]="selected() === item.record"
+              (change)="selected.set(item.record)" />
+            <span class="block h-20 w-14 shrink-0 overflow-hidden rounded">
+              <app-cover [src]="item.record.thumbnailUrl"
+                [title]="item.record.title" [authors]="item.record.authors" alt="" />
+            </span>
+            <span class="grid min-w-0 gap-1 text-sm">
+              <strong>{{ item.record.title || book().metadata?.title }}</strong>
+              <span>{{ t(providerLabel(item.record)) }} · {{ t('edition.fieldCount', {count: item.count}) }}</span>
+              <span class="text-text-secondary">{{ item.record.authors?.join(', ') }}</span>
+              <span class="text-text-secondary">{{ [item.record.publisher, item.record.publishedDate, languageLabel(item.record.language)].filter(nonempty).join(' · ') }}</span>
+              @if (item.differentTitle) { <span>{{ t('edition.differentTitle') }}</span> }
+              @if (!item.verified) { <span>{{ t('edition.unverified') }}</span> }
+              @if (selected() === item.record && (item.record.pageCount || item.record.categories?.length)) {
+                <span class="text-text-secondary">
+                  {{ item.record.pageCount ? t('edition.pages', {count: item.record.pageCount}) : '' }}
+                  {{ item.record.pageCount && item.record.categories?.length ? ' · ' : '' }}{{ item.record.categories?.join(', ') }}
+                </span>
+              }
+              @if (selected() === item.record && item.record.description) {
+                <span class="line-clamp-3 text-text-secondary">{{ plainText(item.record.description) }}</span>
+              }
+            </span>
+          </label>
+        }
+      </fieldset>
+    }
+  }
+  @if (error(); as key) { <p class="m-0" role="alert">{{ t(key) }}</p> }
+  @if (selected() || pendingMove()) {
+    <div class="sticky bottom-0 border-t border-border bg-page py-3"><app-button tone="primary" variant="solid" [loading]="saving()"
+      [label]="t(pendingMove() ? 'edition.retryMove' : wishShelf() ? 'edition.saveAcquired' : 'edition.saveEdition')" (clicked)="apply()" /></div>
+  }
+</section>

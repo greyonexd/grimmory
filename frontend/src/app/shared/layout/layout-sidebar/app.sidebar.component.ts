@@ -30,8 +30,6 @@ import {
   LucideUserPen,
   LucideX,
 } from '@lucide/angular';
-import { LibraryService } from '../../../features/book/service/library.service';
-import { LibraryHealthService } from '../../../features/book/service/library-health.service';
 import { ShelfService } from '../../../features/book/service/shelf.service';
 import { UserService } from '../../../features/settings/user-management/user.service';
 import { MagicShelfService } from '../../../features/magic-shelf/service/magic-shelf.service';
@@ -45,7 +43,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { SidebarSection } from '../navigation/nav-item.model';
 import {
   buildHomeSection,
-  buildLibrarySection,
   buildMagicShelfSection,
   buildShelfSection,
 } from './sidebar-sections';
@@ -60,9 +57,9 @@ import {AppMenuTriggerDirective} from '../../ui/menu/app-menu-trigger.directive'
 const SERIES_COUNT_QUERY_KEY = [...bookQueryKeys.collections(), 'series-count'] as const;
 const AUTHOR_COUNT_QUERY_KEY = [...bookQueryKeys.collections(), 'author-count'] as const;
 const UNFILTERED_BOOKS: BrowseCollectionFilterParams<BookQueryFacetKey> = {facets: {}};
-type SidebarCountFacet = 'library' | 'shelf' | 'shelf_status';
+type SidebarCountFacet = 'shelf' | 'shelf_status';
 const isSidebarCountFacet = (key: string): key is SidebarCountFacet =>
-  key === 'library' || key === 'shelf' || key === 'shelf_status';
+  key === 'shelf' || key === 'shelf_status';
 const ABOVE_ALIGN_LEFT: ConnectedPosition[] = [
   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -8 },
   { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 8 },
@@ -112,8 +109,6 @@ function detectSearchShortcut(userAgent: string): string {
   styleUrl: './app.sidebar.component.scss',
 })
 export class AppSidebarComponent {
-  private readonly libraryService = inject(LibraryService);
-  private readonly libraryHealthService = inject(LibraryHealthService);
   private readonly shelfService = inject(ShelfService);
   protected readonly dialogLauncherService = inject(DialogLauncherService);
   private readonly commandPaletteService = inject(CommandPaletteService);
@@ -163,7 +158,6 @@ export class AppSidebarComponent {
   }));
 
   private readonly facetCounts = {
-    library: this.facetCountsQuery('library', ['library']),
     shelf: this.facetCountsQuery('shelf', ['shelf', 'magicShelf']),
     shelf_status: this.facetCountsQuery('shelf_status', ['home', 'shelf']),
   };
@@ -203,12 +197,6 @@ export class AppSidebarComponent {
         series: this.seriesCountQuery.data() ?? 0,
         authors: this.authorCountQuery.data() ?? 0,
       }),
-      ...buildLibrarySection(
-        this.libraryService.libraries(),
-        this.layoutService.librarySort(),
-        this.translate,
-        { health: this.libraryHealthService },
-      ),
       ...buildShelfSection(
         this.shelfService.shelves(),
         this.layoutService.shelfSort(),

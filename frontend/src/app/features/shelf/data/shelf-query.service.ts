@@ -1,3 +1,5 @@
+import {toSignal} from '@angular/core/rxjs-interop';
+import {TranslocoService} from '@jsverse/transloco';
 import {HttpClient} from '@angular/common/http';
 import {effect, inject, Service} from '@angular/core';
 import {queryOptions, QueryClient} from '@tanstack/angular-query';
@@ -6,11 +8,12 @@ import {API_CONFIG} from '../../../core/config/api-config';
 import {httpGet, QUERY_DEFAULTS} from '../../../core/data/query-transport';
 import {AuthService} from '../../../shared/service/auth.service';
 import {shelfQueryKeys} from './shelf-query-keys';
-import {isCatalogShelf} from '../../book/model/shelf.model';
+import {isCatalogShelf, localizedShelf} from '../../book/model/shelf.model';
 import type {MagicShelf, Shelf} from './shelf-query.models';
 
 @Service()
 export class ShelfQueryService {
+  private readonly favorites = toSignal(inject(TranslocoService).selectTranslate<string>('layout.menu.favoriteShelf'), {initialValue: 'Favorites'});
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
   private readonly queryClient = inject(QueryClient);
@@ -26,10 +29,11 @@ export class ShelfQueryService {
   }
 
   shelves() {
+    const favorites = this.favorites();
     return queryOptions({
       queryKey: shelfQueryKeys.shelves(),
       queryFn: ({signal}) => httpGet<readonly Shelf[]>(this.http, this.shelvesUrl, signal),
-      select: (shelves: readonly Shelf[]) => shelves.filter(isCatalogShelf),
+      select: (shelves: readonly Shelf[]) => shelves.filter(isCatalogShelf).map(shelf => localizedShelf(shelf, favorites)),
       ...QUERY_DEFAULTS,
     });
   }

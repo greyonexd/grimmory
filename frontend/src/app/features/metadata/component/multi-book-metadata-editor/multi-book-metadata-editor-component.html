@@ -1,11 +1,11 @@
-<div class="multi-book-editor-container">
+<div class="multi-book-editor-container" *transloco="let t">
   <div class="panel-header">
     <div class="header-icon-wrapper">
       <i class="pi pi-pencil header-icon"></i>
     </div>
     <div class="header-text">
-      <h2 class="panel-title">Edit Metadata</h2>
-      <p class="panel-description">{{ bookIds.length }} book{{ bookIds.length !== 1 ? 's' : '' }} selected</p>
+      <h2 class="panel-title">{{ t('book.menu.editMetadata') }}</h2>
+      <p class="panel-description">{{ t('edition.bookPosition', {position: currentIndex() + 1, total: bookIds.length}) }}</p>
     </div>
     <p-button
       icon="pi pi-times"
@@ -17,13 +17,13 @@
   </div>
 
   <div class="dialog-content">
-    <p-tabs [value]="'edit'" lazy="true">
+    <p-tabs [value]="'match'" lazy="true">
       <p-tablist>
         @if (admin || canEditMetadata) {
-          <p-tab value="edit">Edit Metadata</p-tab>
+          <p-tab value="match">{{ t('edition.findEdition') }}</p-tab>
         }
         @if (admin || canEditMetadata) {
-          <p-tab value="match">Search Metadata</p-tab>
+          <p-tab value="edit">{{ t('metadata.center.manualEdit') }}</p-tab>
         }
       </p-tablist>
       <p-tabpanels>
@@ -42,7 +42,9 @@
         }
         @if (admin || canEditMetadata) {
           <p-tabpanel value="match">
-            <app-metadata-searcher [book]="currentBook()" />
+            @for (book of currentBook() ? [currentBook()!] : []; track book.id) {
+              <app-edition-search [book]="book" (saved)="disableNext ? handleCloseDialogButton() : handleNextBook()" />
+            }
           </p-tabpanel>
         }
       </p-tabpanels>

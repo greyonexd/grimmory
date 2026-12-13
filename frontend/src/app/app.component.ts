@@ -122,7 +122,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.rxStompService.watch('/user/queue/book-add').subscribe(msg => {
         const book = JSON.parse(msg.body);
-        this.libraryImportProgressService.recordBookAdded(book.metadata?.title || this.translocoService.translate('book.unknownTitle'));
+        this.libraryImportProgressService.recordBookAdded(book.metadata?.title || this.translocoService.translate('book.card.book.unknownTitle'));
         this.bookService.handleNewlyCreatedBook(book);
       })
     );

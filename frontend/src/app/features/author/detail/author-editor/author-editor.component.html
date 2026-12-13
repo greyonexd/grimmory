@@ -4,7 +4,7 @@
       @if (hasPhoto()) {
         <p-image
           [src]="photoUrl"
-          alt="Author Photo"
+          [alt]="'authorBrowser.editor.photoAlt' | transloco"
           width="200"
           appendTo="body"
           [preview]="true"

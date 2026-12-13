@@ -29,7 +29,6 @@ export class SidebarSortingPreferencesComponent {
   ] satisfies {value: SortPref; translationKey: string}[];
   private readonly activeLang = toSignal(this.t.langChanges$, {initialValue: this.t.getActiveLang()});
 
-  readonly selectedLibrarySorting = this.layoutService.librarySort;
   readonly selectedShelfSorting = this.layoutService.shelfSort;
   readonly selectedMagicShelfSorting = this.layoutService.magicShelfSort;
 
@@ -40,11 +39,6 @@ export class SidebarSortingPreferencesComponent {
       label: this.t.translate('settingsView.sidebarSort.' + opt.translationKey)
     }));
   });
-
-  onLibrarySortingChange(value: SortPref) {
-    this.layoutService.setLibrarySort(value);
-    this.showSuccessToast();
-  }
 
   onShelfSortingChange(value: SortPref) {
     this.layoutService.setShelfSort(value);

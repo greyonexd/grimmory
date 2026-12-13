@@ -12,14 +12,13 @@ import {BookMetadataHostService} from '../../../../shared/service/book-metadata-
 import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
 import {MetadataViewerComponent} from './metadata-viewer/metadata-viewer.component';
 import {MetadataEditorComponent} from './metadata-editor/metadata-editor.component';
-import {MetadataSearcherComponent} from './metadata-searcher/metadata-searcher.component';
+import {EditionSearchComponent} from '../../../catalog/edition-search.component';
 import {injectQuery} from '@tanstack/angular-query';
 import {PageTitleService} from '../../../../shared/service/page-title.service';
 
 enum BookMetadataTab {
   View = 'view',
   Edit = 'edit',
-  Match = 'match',
 }
 
 @Component({
@@ -34,7 +33,7 @@ enum BookMetadataTab {
     TabPanel,
     MetadataViewerComponent,
     MetadataEditorComponent,
-    MetadataSearcherComponent,
+    EditionSearchComponent,
     Button,
     TranslocoDirective
   ],
@@ -129,6 +128,7 @@ export class BookMetadataCenterComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(tabParam => {
+        if (tabParam === 'match') tabParam = BookMetadataTab.Edit;
         if (this.validTabs.includes(tabParam as BookMetadataTab) && this.canOpenTab(tabParam as BookMetadataTab)) {
           this._tab = tabParam as BookMetadataTab;
         } else {
@@ -152,7 +152,6 @@ export class BookMetadataCenterComponent implements OnInit {
       case BookMetadataTab.View:
         return true;
       case BookMetadataTab.Edit:
-      case BookMetadataTab.Match:
         return this.admin() || this.canEditMetadata();
       default:
         return false;

@@ -5,7 +5,7 @@ import {Button} from '@openng/optimus-ui/button';
 import {InputText} from '@openng/optimus-ui/inputtext';
 
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {Shelf} from '../../model/shelf.model';
+import {Shelf, localizedShelf} from '../../model/shelf.model';
 import {MessageService} from '@openng/optimus-ui/api';
 import {IconPickerService} from '../../../../shared/service/icon-picker.service';
 import {IconDisplayComponent} from '../../../../shared/components/icon-display/icon-display.component';
@@ -47,6 +47,8 @@ export class ShelfEditDialogComponent implements OnInit {
   isPublic: boolean = false;
   isAdmin: boolean = this.userService.getCurrentUser()?.permissions.admin ?? false;
 
+  private initialDisplayName = '';
+
   ngOnInit(): void {
     const shelfId = this.dynamicDialogConfig?.data.shelfId;
     effect(() => {
@@ -54,14 +56,15 @@ export class ShelfEditDialogComponent implements OnInit {
         return;
       }
 
-      const shelf = this.shelfService.shelves().find(currentShelf => currentShelf.id === shelfId);
+      const shelf = this.shelfService.storedShelves().find(currentShelf => currentShelf.id === shelfId);
       if (!shelf) {
         return;
       }
 
       this.shelfInitialized = true;
       this.shelf = shelf;
-      this.shelfName = shelf.name;
+      this.initialDisplayName = localizedShelf(shelf, this.t.translate('layout.menu.favoriteShelf')).name;
+      this.shelfName = this.initialDisplayName;
       this.isPublic = shelf.publicShelf ?? false;
       if (shelf.iconType && shelf.icon) {
         this.selectedIcon = toIconSelection(shelf.icon, shelf.iconType);
@@ -86,7 +89,7 @@ export class ShelfEditDialogComponent implements OnInit {
     const iconType = this.selectedIcon?.type ?? null;
 
     const shelf: Shelf = {
-      name: this.shelfName,
+      name: this.shelf && this.shelfName === this.initialDisplayName ? this.shelf.name : this.shelfName,
       icon: iconValue,
       iconType: iconType,
       publicShelf: this.isPublic

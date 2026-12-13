@@ -1,5 +1,5 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {provideRouter} from '@angular/router';
+import {provideRouter, Router} from '@angular/router';
 import {ConfirmationService} from '@openng/optimus-ui/api';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {signal, type WritableSignal} from '@angular/core';
@@ -7,7 +7,6 @@ import {signal, type WritableSignal} from '@angular/core';
 import {createQueryClientHarness} from '../../../../core/testing/query-testing';
 import {getTranslocoModule} from '../../../../core/testing/transloco-testing';
 import {UserService} from '../../../settings/user-management/user.service';
-import {MetadataSourceCommandService} from '../../../metadata/sources/metadata-source-command.service';
 import {BookCommandService} from '../../data/book-command.service';
 import {ShelfCommandService} from '../../../shelf/data/shelf-command.service';
 import {ShelfQueryService} from '../../../shelf/data/shelf-query.service';
@@ -46,14 +45,10 @@ describe('BookMenuComponent row gating', () => {
   let element: HTMLElement;
   let permissions: WritableSignal<Permissions>;
   let diskType: WritableSignal<string>;
-  let regenerateCover: ReturnType<typeof vi.fn>;
-  let generateCover: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     permissions = signal(NO_PERMISSIONS);
     diskType = signal('LOCAL');
-    regenerateCover = vi.fn(() => Promise.resolve());
-    generateCover = vi.fn(() => Promise.resolve());
     const harness = createQueryClientHarness();
 
     TestBed.configureTestingModule({
@@ -63,15 +58,11 @@ describe('BookMenuComponent row gating', () => {
         provideRouter([{path: '**', children: []}]),
         {provide: UserService, useValue: {currentUser: () => ({id: 1, permissions: permissions()})}},
         {provide: ShelfQueryService, useValue: {shelves: () => ({queryKey: ['shelves'], queryFn: () => []})}},
-        {provide: MetadataSourceCommandService, useValue: {refreshMetadata: () => ({mutationFn: () => Promise.resolve()})}},
         {provide: BookCommandService, useValue: {
           setReadStatus: () => ({mutationFn: () => Promise.resolve([])}),
           deleteBooks: () => ({mutationFn: () => Promise.resolve({removedBookIds: []})}),
           deleteAdditionalFile: () => ({mutationFn: () => Promise.resolve({bookId: 1, fileId: 10})}),
-          setAllMetadataLocks: () => ({mutationFn: () => Promise.reject(new Error('failed'))}),
           resetProgress: () => ({mutationFn: () => Promise.resolve([])}),
-          regenerateCover: () => ({mutationFn: regenerateCover}),
-          generateCover: () => ({mutationFn: generateCover}),
           quickSend: () => ({mutationFn: () => Promise.resolve()}),
         }},
         {provide: ShelfCommandService, useValue: {
@@ -107,12 +98,6 @@ describe('BookMenuComponent row gating', () => {
     );
   }
 
-  function submenuLabels(label: string): string[] {
-    fixture.detectChanges();
-    const panel = element.querySelector(`app-menu[aria-label="${label}"]`) as HTMLElement;
-    return Array.from(panel.querySelectorAll('app-menu-item')).map(el => el.textContent?.trim() ?? '');
-  }
-
   it('gates each row on permissions', () => {
     expect(rowLabels()).toEqual(['Open Details in New Tab', 'Add to Shelf', 'Mark as']);
 
@@ -121,42 +106,28 @@ describe('BookMenuComponent row gating', () => {
       'Open Details in New Tab',
       'Add to Shelf',
       'Mark as',
-      'Metadata',
+      'Edit Metadata',
       'Delete',
     ]);
 
     permissions.set({...ALL_PERMISSIONS, canMoveOrganizeFiles: false});
     fixture.componentRef.setInput('openInNewTab', false);
-    expect(rowLabels()).toEqual(['Add to Shelf', 'Mark as', 'Metadata', 'Delete']);
+    expect(rowLabels()).toEqual(['Add to Shelf', 'Mark as', 'Edit Metadata', 'Delete']);
   });
 
-  it('uses single-book cover commands matching the book formats', async () => {
+  it('opens the ISBN editor directly for the current book', () => {
     permissions.set({canEditMetadata: true});
-
-    showBook(makeBook({
-      primaryFile: {id: 10, bookId: 1, book: true, folderBased: false, bookType: 'EPUB'},
-      alternativeFormats: [{id: 11, bookId: 1, book: true, folderBased: false, bookType: 'AUDIOBOOK'}],
-    }));
-    fixture.componentInstance['onGenerateCover']();
-    await vi.waitFor(() => expect(generateCover).toHaveBeenCalledTimes(2));
-    expect(generateCover.mock.calls.map(call => call[0])).toEqual([
-      {bookId: 1, target: 'ebook'},
-      {bookId: 1, target: 'audiobook'},
-    ]);
-
-    generateCover.mockClear();
-    showBook(makeBook({primaryFile: undefined, alternativeFormats: []}));
-    expect(submenuLabels('Metadata')).not.toContain('Restore Cover from File');
-    expect(submenuLabels('Metadata')).toContain('Generate Cover from Title');
-    fixture.componentInstance['onGenerateCover']();
-    await vi.waitFor(() => expect(generateCover).toHaveBeenCalledWith({bookId: 1, target: 'ebook'}, expect.anything()));
+    expect(rowLabels()).toContain('Edit Metadata');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture.componentInstance['onEditMetadata']();
+    expect(navigate).toHaveBeenCalledWith(['/book', 1], {queryParams: {tab: 'edit'}});
   });
 
   it('shows the same catalogue actions for physical books and alternative formats', () => {
     permissions.set(ALL_PERMISSIONS);
 
     showBook(makeBook({primaryFile: undefined}));
-    expect(rowLabels()).toEqual(['Open Details in New Tab', 'Add to Shelf', 'Mark as', 'Metadata', 'Delete']);
+    expect(rowLabels()).toEqual(['Open Details in New Tab', 'Add to Shelf', 'Mark as', 'Edit Metadata', 'Delete']);
 
     showBook(makeBook({
       primaryFile: undefined,
@@ -166,12 +137,12 @@ describe('BookMenuComponent row gating', () => {
       'Open Details in New Tab',
       'Add to Shelf',
       'Mark as',
-      'Metadata',
+      'Edit Metadata',
       'Delete',
     ]);
 
     showBook(null);
-    expect(rowLabels()).toEqual(['Add to Shelf', 'Mark as', 'Metadata', 'Delete']);
+    expect(rowLabels()).toEqual(['Add to Shelf', 'Mark as', 'Edit Metadata', 'Delete']);
   });
 
   it('keeps confirmed shelf state when the book leaves the current result page', async () => {
@@ -189,16 +160,4 @@ describe('BookMenuComponent row gating', () => {
       expect(book?.shelves).toEqual([]);
     });
   });
-
-  it('restores the confirmed metadata-lock state after a failed command', async () => {
-    const component = fixture.componentInstance as unknown as {
-      metadataLocked: WritableSignal<boolean>;
-      onMetadataLockChange(locked: boolean): void;
-    };
-    component.metadataLocked.set(true);
-    component.onMetadataLockChange(true);
-
-    await vi.waitFor(() => expect(component.metadataLocked()).toBe(false));
-  });
-
 });

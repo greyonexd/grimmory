@@ -1,0 +1,50 @@
+.adjustment {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+}
+header { display: grid; gap: .25rem; }
+.stage {
+  display: grid;
+  place-items: center;
+  height: min(41dvh, 23rem);
+  margin: 0;
+  padding: .75rem;
+  border-radius: .5rem;
+  background: var(--color-page);
+  border: 1px solid var(--color-border);
+}
+.frame {
+  position: relative;
+  width: min(100%, calc((min(41dvh, 23rem) - 1.6rem) * var(--cover-ratio)));
+  aspect-ratio: var(--cover-ratio);
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+canvas:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.dragging canvas { cursor: grabbing; }
+.dragging::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background-image: linear-gradient(to right, transparent calc(100% - 1px), #fff8 1px),
+                    linear-gradient(to bottom, transparent calc(100% - 1px), #fff8 1px);
+  background-size: calc(100% / 3) calc(100% / 3);
+}
+.hint { margin: -.5rem 0 0; color: var(--color-text-secondary); font-size: .8125rem; }
+.touch-hint { display: none; }
+@media (pointer: coarse) {
+  .pointer-hint { display: none; }
+  .touch-hint { display: inline; }
+}
+.controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.control { display: grid; grid-template-columns: 1fr auto; align-items: baseline; font-size: .875rem; font-weight: 600; }
+output { color: var(--color-text-secondary); font-weight: 400; font-variant-numeric: tabular-nums; }
+input { grid-column: 1 / -1; width: 100%; height: 1.75rem; accent-color: var(--color-primary); cursor: pointer; }
+footer { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }

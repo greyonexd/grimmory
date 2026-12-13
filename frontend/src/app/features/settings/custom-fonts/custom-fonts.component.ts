@@ -12,13 +12,13 @@ import {FontUploadDialogComponent} from './font-upload-dialog/font-upload-dialog
 import {Skeleton} from '@openng/optimus-ui/skeleton';
 import {DialogSize, DialogStyle} from '../../../shared/services/dialog-launcher.service';
 import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
-import {DatePipe} from '@angular/common';
+import {LocalizedDatePipe} from '../../../shared/pipes/localized-date.pipe';
 
 @Component({
   selector: 'app-custom-fonts',
   standalone: true,
   imports: [
-    DatePipe,Button, ConfirmDialog, Tooltip, Skeleton, TranslocoDirective],
+    LocalizedDatePipe,Button, ConfirmDialog, Tooltip, Skeleton, TranslocoDirective],
   templateUrl: './custom-fonts.component.html',
   styleUrls: ['./custom-fonts.component.scss'],
   providers: [ConfirmationService, DialogService]

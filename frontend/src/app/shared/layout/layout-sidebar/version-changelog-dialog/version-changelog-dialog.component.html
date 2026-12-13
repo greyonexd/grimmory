@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; prefix: 'layout.changelog'">
+<ng-container *transloco="let t; let lang = currentLang; prefix: 'layout.changelog'">
 <div class="changelog-container">
   <div class="panel-header">
     <div class="header-icon-wrapper">
@@ -36,7 +36,7 @@
           <div class="release-item">
             <p class="release-title">
               <a [href]="release.url" target="_blank" rel="noopener noreferrer" class="release-link">
-                {{ release.name }} ({{ release.publishedAt | date: 'mediumDate' }})
+                {{ release.name }} ({{ release.publishedAt | localizedDate:'mediumDate':lang }})
               </a>
             </p>
             <div [innerHTML]="markdownToHtml(release.changelog)" class="release-content"></div>

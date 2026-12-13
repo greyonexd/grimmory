@@ -30,12 +30,6 @@
           {{ t('tabEdit') }}
         </p-tab>
       }
-      @if (canOpenTab(BookMetadataTab.Match)) {
-        <p-tab [value]="BookMetadataTab.Match">
-          <i [class]="'pi pi-search'"></i>
-          {{ t('tabSearch') }}
-        </p-tab>
-      }
     </p-tablist>
     <p-tabpanels class="tabpanels-responsive">
       <p-tabpanel [value]="BookMetadataTab.View">
@@ -44,13 +38,15 @@
       </p-tabpanel>
       @if (canOpenTab(BookMetadataTab.Edit)) {
         <p-tabpanel [value]="BookMetadataTab.Edit">
-          <app-metadata-editor
-            [book]="book()" />
-        </p-tabpanel>
-      }
-      @if (canOpenTab(BookMetadataTab.Match)) {
-        <p-tabpanel [value]="BookMetadataTab.Match">
-          <app-metadata-searcher [book]="book()" [isActiveTab]="tab === BookMetadataTab.Match" />
+          @for (current of book() ? [book()!] : []; track current.id) {
+            <app-edition-search [book]="current" (saved)="tab = BookMetadataTab.View" />
+            <details class="mt-4">
+              <summary #manual class="cursor-pointer text-sm text-text-secondary">{{ t('manualEdit') }}</summary>
+              @defer (on interaction(manual)) {
+                <app-metadata-editor [book]="current" />
+              }
+            </details>
+          }
         </p-tabpanel>
       }
     </p-tabpanels>

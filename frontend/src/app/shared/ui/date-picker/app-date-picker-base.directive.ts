@@ -5,13 +5,14 @@ import {
   Directive,
   inject,
   input,
-  LOCALE_ID,
   output,
   signal,
   type ElementRef,
   type Signal,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoService } from '@jsverse/transloco';
 import { CdkConnectedOverlay, Overlay } from '@angular/cdk/overlay';
 
 import { cn } from '../cn';
@@ -216,7 +217,8 @@ export const DATE_PICKER_TEMPLATE = `
 @Directive()
 export abstract class AppDatePickerBaseDirective {
   private readonly fieldContext = inject(APP_FIELD, { optional: true });
-  private readonly localeId = inject(LOCALE_ID);
+  private readonly transloco = inject(TranslocoService);
+  private readonly appLocale = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
   private readonly overlayService = inject(Overlay);
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
@@ -283,7 +285,7 @@ export abstract class AppDatePickerBaseDirective {
     ),
   );
 
-  protected readonly resolvedLocale = computed(() => this.locale() || this.localeId || 'en');
+  protected readonly resolvedLocale = computed(() => this.locale() || this.appLocale());
   private readonly resolvedFirstDay = computed(() => this.firstDayOfWeek() ?? localeFirstDay(this.resolvedLocale()));
 
   protected readonly weekdays = computed(() => {

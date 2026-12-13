@@ -65,6 +65,9 @@
       [ariaLabel]="('catalog.addMenu' | transloco)">
       @if (currentUser(); as user) {
         @if (user.permissions.admin || user.permissions.canManageLibrary) {
+          @if (user.permissions.admin || user.permissions.canEditMetadata) {
+            <app-menu-item value="add-wish" (selected)="bookDialogHelperService.openWishlistDialog()">{{ 'edition.wish' | transloco }}</app-menu-item>
+          }
           <app-menu-item value="add-isbn" (selected)="bookDialogHelperService.openAddPhysicalBookDialog()">
             {{ 'catalog.add' | transloco }}
           </app-menu-item>

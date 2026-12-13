@@ -1,5 +1,6 @@
 import {TestBed} from '@angular/core/testing';
 import {TranslocoService} from '@jsverse/transloco';
+import {Optimus} from '@openng/optimus-ui/config';
 import {of} from 'rxjs';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
@@ -59,6 +60,19 @@ describe('AppLocaleService', () => {
     expect(translocoService.load).toHaveBeenCalledWith('de');
     expect(translocoService.setActiveLang).toHaveBeenCalledWith('de');
     expect(localStorage.getItem('appLocale')).toBe('de');
+  });
+
+  it('updates the shared controls and document language when switching languages', async () => {
+    const service = TestBed.inject(AppLocaleService);
+    const widgets = TestBed.inject(Optimus);
+    const previous = widgets.translation.today;
+    await service.applyLocale('es');
+    expect(document.documentElement.lang).toBe('es');
+    expect(widgets.translation.today).toBe('Hoy');
+    expect(widgets.translation.firstDayOfWeek).toBe(1);
+    await service.applyLocale('en');
+    expect(document.documentElement.lang).toBe('en');
+    expect(widgets.translation.today).toBe(previous);
   });
 
   it('falls back to english for unsupported applied locales', async () => {

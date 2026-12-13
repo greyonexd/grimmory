@@ -17,7 +17,6 @@ import {UserService} from '../../../../settings/user-management/user.service';
 import {EmailService} from '../../../../settings/email-v2/email.service';
 import {BookDialogHelperService} from '../../../../book/service/book-dialog-helper.service';
 import {LibraryService} from '../../../../book/service/library.service';
-import {TaskHelperService} from '../../../../settings/task-management/task-helper.service';
 import {QueryClient} from '@tanstack/angular-query';
 import {AuthorQueryService} from '../../../../author/data/author-query.service';
 import {Router} from '@angular/router';
@@ -77,7 +76,6 @@ describe('MetadataViewerComponent', () => {
   const openShelfAssignerDialog = vi.fn(() => Promise.resolve(null));
 
   const emailBookQuick = vi.fn(() => of(void 0));
-  const refreshMetadataTask = vi.fn(() => of(void 0));
 
   const findLibraryById = vi.fn(() => ({allowedFormats: ['PDF', 'EPUB']}));
   const switchBook = vi.fn();
@@ -185,7 +183,6 @@ describe('MetadataViewerComponent', () => {
     openShelfAssignerDialog.mockClear();
 
     emailBookQuick.mockClear();
-    refreshMetadataTask.mockClear();
 
     findLibraryById.mockClear();
     switchBook.mockClear();
@@ -232,7 +229,6 @@ describe('MetadataViewerComponent', () => {
           },
         },
         {provide: BookFileService, useValue: {downloadFile, downloadAdditionalFile, downloadAllFiles, deleteAdditionalFile, deleteBookFile, detachBookFile}},
-        {provide: TaskHelperService, useValue: {refreshMetadataTask}},
         {provide: AuthorQueryService, useValue: {byName: vi.fn()}},
         {provide: QueryClient, useValue: {query: vi.fn()}},
         {provide: UrlHelperService, useValue: {getCoverUrl, getAudiobookCoverUrl, getThumbnailUrl}},

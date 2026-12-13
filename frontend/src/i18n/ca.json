@@ -1,4 +1,44 @@
 {
+  "coverAdjust": {
+    "title": "Ajustar la portada",
+    "frame": "Enquadrament de la portada",
+    "hint": "Amplia i arrossega per enquadrar. També pots moure la portada amb les fletxes.",
+    "touchHint": "Amplia amb dos dits i arrossega per enquadrar.",
+    "zoom": "Ampliació",
+    "rotate": "Gir",
+    "reset": "Restablir",
+    "loading": "Carregant la portada…",
+    "loadError": "No s’ha pogut obrir la portada. Torna-ho a provar.",
+    "saveError": "No s’ha pogut desar la portada. Pots tornar-ho a provar amb aquests ajustos.",
+    "changed": "La portada ha canviat o està bloquejada. Tanca l’editor i torna a la fitxa."
+  },
+  "edition": {
+    "wish": "Vull llegir",
+    "wishSaved": "Afegit a «Quiero Leer - Sin ejemplar»",
+    "wishHint": "Es desarà a «Quiero Leer - Sin ejemplar» amb una coberta generada a partir del títol i l’autor.",
+    "author": "Autor",
+    "createFailed": "No s’ha pogut desar el llibre. Torna-ho a provar.",
+    "shelfFailed": "El llibre ja està creat. Torna-ho a provar per afegir-lo al prestatge i generar la coberta.",
+    "coverFailed": "El llibre és al prestatge. Torna-ho a provar per generar la coberta.",
+    "findEdition": "Cerca la meva edició",
+    "invalidIsbn": "Comprova els dígits de l’ISBN. Pots introduir un ISBN de 10 o 13 caràcters.",
+    "noProviders": "No hi ha fonts de metadades disponibles.",
+    "searching": "S’estan consultant les fonts…",
+    "searchFailed": "La cerca s’ha interromput. Prem Cerca per tornar-ho a provar.",
+    "noMatch": "Cap font ha retornat una fitxa per a aquest ISBN. Comprova el número o torna-ho a provar.",
+    "choose": "Tria una fitxa",
+    "fieldCount": "{{count}} de 9 dades",
+    "bookPosition": "Llibre {{position}} de {{total}}",
+    "pages": "{{count}} pàgines",
+    "differentTitle": "El títol és diferent del que vas anotar.",
+    "unverified": "La font no indica l’ISBN. Comprova l’edició.",
+    "saveAcquired": "Desa la fitxa i mou a Adquirido",
+    "saveEdition": "Desa aquesta fitxa",
+    "retryMove": "Torna a provar el canvi de prestatge",
+    "moveFailed": "La fitxa s’ha desat. Falta moure el llibre a «Quiero Leer - Adquirido».",
+    "isbnLocked": "L’ISBN està bloquejat. Desbloca’l a l’edició manual per canviar d’edició.",
+    "saveFailed": "No s’ha pogut desar la fitxa. Torna-ho a provar amb la mateixa selecció."
+  },
   "catalog": {
     "title": "Llegint",
     "add": "Afegeix per ISBN",
@@ -543,8 +583,8 @@
       "tableSortConfig": "Configuració d'ordenació"
     },
     "sidebarSort": {
-      "sectionTitle": "Preferència d'ordenació de biblioteques i prestatges a la barra lateral",
-      "sectionDesc": "Configura les opcions d'ordenació dels noms de les biblioteques i els prestatges que es mostren a la barra lateral del menú esquerre.",
+      "sectionTitle": "Ordre dels prestatges al menú lateral",
+      "sectionDesc": "Tria com s’ordenen els prestatges al menú lateral.",
       "library": "Biblioteca",
       "libraryDesc": "Tria com s'ordenen i es mostren els noms de les biblioteques a la barra lateral.",
       "shelf": "Prestatge",
@@ -1785,7 +1825,8 @@
       "documentation": "Documentació",
       "profile": "Perfil",
       "logout": "Tanca la sessió",
-      "toggleNavigation": "Commuta la navegació"
+      "toggleNavigation": "Commuta la navegació",
+      "favoriteShelf": "Preferits"
     },
     "closeNavigation": "Tanca la navegació",
     "pageHeader": {
@@ -2091,6 +2132,7 @@
   },
   "metadata": {
     "center": {
+      "manualEdit": "Corregeix a mà",
       "title": "Detalls del llibre",
       "description": "Consulta i edita les metadades del llibre",
       "tabView": "Detalls del llibre",

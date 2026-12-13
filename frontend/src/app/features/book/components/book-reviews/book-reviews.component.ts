@@ -326,7 +326,7 @@ export class BookReviewsComponent implements OnInit, OnChanges {
 
   formatDate(dateString: string): string {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(this.t.getActiveLang(), {
       year: 'numeric',
       month: 'long',
       day: 'numeric'

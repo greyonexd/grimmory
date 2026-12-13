@@ -276,7 +276,7 @@
                         [dropdown]="false"
                         (onKeyUp)="onAuthorInputKeyUp($event)"
                         (onSelect)="onAuthorInputSelect($event)"
-                        placeholder="Add author..."
+                        [placeholder]="'metadata.editor.addAuthor' | transloco"
                       />
                     </div>
                   } @else {

@@ -5,13 +5,13 @@ import {AppSettingKey, AppSettings, MetadataPersistenceSettings, SaveToOriginalF
 import {AppSettingsService} from '../../../../shared/service/app-settings.service';
 import {SettingsHelperService} from '../../../../shared/service/settings-helper.service';
 import {Tooltip} from '@openng/optimus-ui/tooltip';
-import {TranslocoDirective} from '@jsverse/transloco';
+import {TranslocoDirective, TranslocoPipe} from '@jsverse/transloco';
 
 type PersistenceToggleKey = Exclude<keyof MetadataPersistenceSettings, 'saveToOriginalFile' | 'sidecarSettings'>;
 
 @Component({
   selector: 'app-metadata-persistence-settings-component',
-  imports: [
+  imports: [TranslocoPipe,
     ToggleSwitch,
     ReactiveFormsModule,
     Tooltip,

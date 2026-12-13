@@ -559,7 +559,7 @@
                 <td>{{ mapping.oidcGroupClaim }}</td>
                 <td>
                   @if (mapping.isAdmin) {
-                    <app-tag [rounded]="true" color="warning" size="2xs">Admin</app-tag>
+                    <app-tag [rounded]="true" color="warning" size="2xs">{{ 'settingsUsers.admin' | transloco }}</app-tag>
                   }
                 </td>
                 <td>

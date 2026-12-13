@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, computed, inject} from '@angular/core';
 import {BookdropFileService} from '../../service/bookdrop-file.service';
-import {DatePipe} from '@angular/common';
+import {LocalizedDatePipe} from '../../../../shared/pipes/localized-date.pipe';
 import {Router} from '@angular/router';
 import {Button} from '@openng/optimus-ui/button';
 import {TranslocoDirective} from '@jsverse/transloco';
@@ -12,7 +12,7 @@ import {TranslocoDirective} from '@jsverse/transloco';
   styleUrl: './bookdrop-files-widget.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe,
+    LocalizedDatePipe,
     Button,
     TranslocoDirective
   ]

@@ -111,7 +111,7 @@ describe('BookReviewsComponent', () => {
         {provide: MessageService, useValue: messageService},
         {provide: UserService, useValue: userService},
         {provide: AppSettingsService, useValue: appSettingsService},
-        {provide: TranslocoService, useValue: {translate}},
+        {provide: TranslocoService, useValue: {translate, getActiveLang: () => 'en-US'}},
       ],
     });
 

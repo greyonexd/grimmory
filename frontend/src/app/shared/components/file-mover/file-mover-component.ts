@@ -1,3 +1,4 @@
+import {TranslocoPipe} from '@jsverse/transloco';
 import {Component, computed, inject, linkedSignal, signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Button} from '@openng/optimus-ui/button';
@@ -35,7 +36,7 @@ interface FilePreview {
 
 @Component({
   selector: 'app-file-mover-component',
-  imports: [Button, FormsModule, TableModule, Select],
+  imports: [TranslocoPipe, Button, FormsModule, TableModule, Select],
   templateUrl: './file-mover-component.html',
   styleUrl: './file-mover-component.scss'
 })

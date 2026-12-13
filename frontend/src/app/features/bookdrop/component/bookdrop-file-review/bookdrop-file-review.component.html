@@ -149,7 +149,7 @@
               @if (file.metadataForm.get('thumbnailUrl')?.value) {
                 <img
                   [src]="file.metadataForm.get('thumbnailUrl')?.value"
-                  alt="Cover"
+                  [alt]="'book.fields.cover' | transloco"
                   [title]="t('originalCoverTitle')"
                   class="cover-image"
                   role="button"
@@ -163,7 +163,7 @@
               @if (file.file.fetchedMetadata?.thumbnailUrl) {
                 <img
                   [src]="file.file.fetchedMetadata?.thumbnailUrl"
-                  alt="Fetched Cover"
+                  [alt]="'bookdrop.fileReview.fetchedCoverTitle' | transloco"
                   [title]="t('fetchedCoverTitle')"
                   class="cover-image"
                   role="button"

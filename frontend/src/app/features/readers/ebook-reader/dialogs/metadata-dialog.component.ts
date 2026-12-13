@@ -48,7 +48,7 @@ export class ReaderBookMetadataDialogComponent {
   formatDate(date: string | undefined): string {
     if (!date) return this.t.translate('readerEbook.metadataDialog.na');
     try {
-      return new Date(date).toLocaleDateString('en-US', {
+      return new Date(date).toLocaleDateString(this.t.getActiveLang(), {
         year: 'numeric',
         month: 'long',
         day: 'numeric'

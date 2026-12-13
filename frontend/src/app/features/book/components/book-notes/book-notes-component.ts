@@ -9,13 +9,13 @@ import {ConfirmDialog} from '@openng/optimus-ui/confirmdialog';
 import {ProgressSpinner} from '@openng/optimus-ui/progressspinner';
 import {Tooltip} from '@openng/optimus-ui/tooltip';
 import {ConfirmationService, MessageService} from '@openng/optimus-ui/api';
-import {TranslocoService} from '@jsverse/transloco';
+import {TranslocoService, TranslocoPipe} from '@jsverse/transloco';
 import {BookNote, BookNoteService, CreateBookNoteRequest} from '../../../../shared/service/book-note.service';
 
 @Component({
   selector: 'app-book-notes-component',
   standalone: true,
-  imports: [
+  imports: [TranslocoPipe,
     FormsModule,
     Button,
     Dialog,
@@ -36,7 +36,7 @@ export class BookNotesComponent implements OnInit, OnChanges {
   private readonly t = inject(TranslocoService);
   @Input() bookId!: number;
 
-  notes: BookNote[] = [];
+  readonly notes = signal<BookNote[]>([]);
   readonly loading = signal(false);
   showCreateDialog = false;
   showEditDialog = false;
@@ -74,9 +74,9 @@ export class BookNotesComponent implements OnInit, OnChanges {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (notes) => {
-          this.notes = notes.sort((a, b) =>
+          this.notes.set([...notes].sort((a, b) =>
             new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-          );
+          ));
           this.loading.set(false);
         },
         error: (error) => {
@@ -125,7 +125,7 @@ export class BookNotesComponent implements OnInit, OnChanges {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (note) => {
-          this.notes.unshift(note);
+          this.notes.update(notes => [note, ...notes]);
           this.showCreateDialog = false;
           this.messageService.add({
             severity: 'success',
@@ -158,13 +158,9 @@ export class BookNotesComponent implements OnInit, OnChanges {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updatedNote) => {
-          const index = this.notes.findIndex(n => n.id === this.selectedNote?.id);
-          if (index !== -1) {
-            this.notes[index] = updatedNote;
-            this.notes.sort((a, b) =>
-              new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-            );
-          }
+          this.notes.update(notes => notes
+            .map(note => note.id === updatedNote.id ? updatedNote : note)
+            .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()));
           this.showEditDialog = false;
           this.selectedNote = null;
           this.messageService.add({
@@ -203,7 +199,7 @@ export class BookNotesComponent implements OnInit, OnChanges {
   private performDelete(noteId: number): void {
     this.bookNoteService.deleteNote(noteId).subscribe({
       next: () => {
-        this.notes = this.notes.filter(n => n.id !== noteId);
+        this.notes.update(notes => notes.filter(n => n.id !== noteId));
         this.messageService.add({
           severity: 'success',
           summary: this.t.translate('common.success'),
@@ -241,7 +237,7 @@ export class BookNotesComponent implements OnInit, OnChanges {
   }
 
   formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString(this.t.getActiveLang(), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

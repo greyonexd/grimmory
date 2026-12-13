@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; prefix: 'bookdrop.filesWidget'">
+<ng-container *transloco="let t; let lang = currentLang; prefix: 'bookdrop.filesWidget'">
 <div class="staging-border">
   <div class="widget-row">
 
@@ -7,7 +7,7 @@
       <p class="widget-count">{{ pendingCount() }}</p>
       @if (lastUpdatedAt(); as updatedAt) {
         <p class="widget-date">
-          {{ t('lastUpdated') }} {{ updatedAt | date: 'short' }}
+          {{ t('lastUpdated') }} {{ updatedAt | localizedDate:'short':lang }}
         </p>
       }
     </div>

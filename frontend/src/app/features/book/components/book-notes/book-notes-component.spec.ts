@@ -71,7 +71,7 @@ describe('BookNotesComponent', () => {
         {provide: BookNoteService, useValue: bookNoteService},
         {provide: ConfirmationService, useValue: confirmationService},
         {provide: MessageService, useValue: messageService},
-        {provide: TranslocoService, useValue: {translate}},
+        {provide: TranslocoService, useValue: {translate, getActiveLang: () => 'en-US'}},
       ],
     });
 
@@ -97,7 +97,7 @@ describe('BookNotesComponent', () => {
     component.loadNotes();
 
     expect(bookNoteService.getNotesForBook).toHaveBeenCalledWith(42);
-    expect(component.notes.map(note => note.id)).toEqual([2, 3, 1]);
+    expect(component.notes().map(note => note.id)).toEqual([2, 3, 1]);
     expect(component.loading()).toBe(false);
   });
 
@@ -133,7 +133,7 @@ describe('BookNotesComponent', () => {
 
   it('creates a note and closes the create dialog on success', () => {
     const createdNote = createNote(9, {title: 'Created', content: 'Fresh content'});
-    component.notes = [createNote(1)];
+    component.notes.set([createNote(1)]);
     component.showCreateDialog = true;
     component.newNote = {
       bookId: 42,
@@ -145,7 +145,7 @@ describe('BookNotesComponent', () => {
     component.createNote();
 
     expect(bookNoteService.createOrUpdateNote).toHaveBeenCalledWith(component.newNote);
-    expect(component.notes[0]).toEqual(createdNote);
+    expect(component.notes()[0]).toEqual(createdNote);
     expect(component.showCreateDialog).toBe(false);
     expect(messageService.add).toHaveBeenCalledWith({
       severity: 'success',
@@ -199,7 +199,7 @@ describe('BookNotesComponent', () => {
       title: 'After edit',
       content: 'Updated body',
     });
-    component.notes = [staleNote, selectedNote];
+    component.notes.set([staleNote, selectedNote]);
     component.selectedNote = selectedNote;
     component.showEditDialog = true;
     component.editNote = {
@@ -213,8 +213,8 @@ describe('BookNotesComponent', () => {
     component.updateNote();
 
     expect(bookNoteService.createOrUpdateNote).toHaveBeenCalledWith(component.editNote);
-    expect(component.notes.map(note => note.id)).toEqual([2, 1]);
-    expect(component.notes[0]).toEqual(updatedNote);
+    expect(component.notes().map(note => note.id)).toEqual([2, 1]);
+    expect(component.notes()[0]).toEqual(updatedNote);
     expect(component.showEditDialog).toBe(false);
     expect(component.selectedNote).toBeNull();
     expect(messageService.add).toHaveBeenCalledWith({
@@ -250,7 +250,7 @@ describe('BookNotesComponent', () => {
   it('confirms note deletion and removes the note when the accept callback succeeds', () => {
     const keepNote = createNote(1);
     const deleteCandidate = createNote(2, {title: 'Delete me'});
-    component.notes = [keepNote, deleteCandidate];
+    component.notes.set([keepNote, deleteCandidate]);
     bookNoteService.deleteNote.mockReturnValue(of(void 0));
 
     component.deleteNote(deleteCandidate);
@@ -263,7 +263,7 @@ describe('BookNotesComponent', () => {
       message: 'book.notes.confirm.deleteMessage:{"title":"Delete me"}',
     });
     expect(bookNoteService.deleteNote).toHaveBeenCalledWith(2);
-    expect(component.notes).toEqual([keepNote]);
+    expect(component.notes()).toEqual([keepNote]);
     expect(messageService.add).toHaveBeenCalledWith({
       severity: 'success',
       summary: 'common.success',
@@ -273,14 +273,14 @@ describe('BookNotesComponent', () => {
 
   it('shows an error toast when the confirmed delete fails', () => {
     const note = createNote(3, {title: 'Delete me'});
-    component.notes = [note];
+    component.notes.set([note]);
     bookNoteService.deleteNote.mockReturnValue(throwError(() => new Error('delete failed')));
 
     component.deleteNote(note);
     lastConfirmation?.accept?.();
 
     expect(bookNoteService.deleteNote).toHaveBeenCalledWith(3);
-    expect(component.notes).toEqual([note]);
+    expect(component.notes()).toEqual([note]);
     expect(messageService.add).toHaveBeenCalledWith({
       severity: 'error',
       summary: 'common.error',

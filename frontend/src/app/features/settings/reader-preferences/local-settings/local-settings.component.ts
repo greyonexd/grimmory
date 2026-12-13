@@ -4,13 +4,13 @@ import {DecimalPipe} from "@angular/common";
 import {Checkbox} from "@openng/optimus-ui/checkbox";
 import {Button} from "@openng/optimus-ui/button";
 import {ConfirmationService, MessageService} from "@openng/optimus-ui/api";
-import {TranslocoDirective} from "@jsverse/transloco";
+import {TranslocoDirective, TranslocoPipe, TranslocoService} from "@jsverse/transloco";
 import {LocalSettingsService, LocalSettings} from "../../../../shared/service/local-settings.service";
 import {CacheStorageService} from "../../../../shared/service/cache-storage.service";
 
 @Component({
   selector: "app-local-settings",
-  imports: [
+  imports: [TranslocoPipe,
     FormsModule,
     DecimalPipe,
     Checkbox,
@@ -21,6 +21,7 @@ import {CacheStorageService} from "../../../../shared/service/cache-storage.serv
   styleUrl: "./local-settings.component.scss",
 })
 export class LocalSettingsComponent implements OnInit {
+  private readonly t = inject(TranslocoService);
   private readonly localSettingsService = inject(LocalSettingsService);
   private readonly cacheStorageService = inject(CacheStorageService);
   private readonly messageService = inject(MessageService);
@@ -43,17 +44,17 @@ export class LocalSettingsComponent implements OnInit {
   clearCacheStorage(): void {
     this.confirmationService.confirm({
       message:
-        "Are you sure you want to clear all Cache Storage data? This action cannot be undone.",
-      header: "Clear Cache Storage",
+        this.t.translate('settingsReader.local.confirmClear'),
+      header: this.t.translate('settingsReader.local.confirmTitle'),
       icon: "pi pi-exclamation-triangle",
-      acceptLabel: "Clear",
-      rejectLabel: "Cancel",
+      acceptLabel: this.t.translate('common.clear'),
+      rejectLabel: this.t.translate('common.cancel'),
       acceptButtonProps: {
-        label: "Clear",
+        label: this.t.translate('common.clear'),
         severity: "danger",
       },
       rejectButtonProps: {
-        label: "Cancel",
+        label: this.t.translate('common.cancel'),
         severity: "secondary",
       },
       accept: async () => {
@@ -63,14 +64,14 @@ export class LocalSettingsComponent implements OnInit {
           await this.loadCacheStorageUsage();
           this.messageService.add({
             severity: "success",
-            summary: "Storage Cache cleared",
-            detail: "All Cache Storage data has been cleared successfully.",
+            summary: this.t.translate('settingsReader.local.cleared'),
+            detail: this.t.translate('settingsReader.local.clearedDetail'),
           });
         } catch {
           this.messageService.add({
             severity: "error",
-            summary: "Clear cache failed",
-            detail: "Unable to clear Cache Storage. Please try again.",
+            summary: this.t.translate('settingsReader.local.clearFailed'),
+            detail: this.t.translate('settingsReader.local.clearFailedDetail'),
           });
         } finally {
           this.isClearingCacheStorage.set(false);

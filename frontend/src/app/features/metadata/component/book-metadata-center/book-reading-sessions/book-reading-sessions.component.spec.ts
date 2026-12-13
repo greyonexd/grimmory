@@ -37,7 +37,7 @@ describe('BookReadingSessionsComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         {provide: ReadingSessionApiService, useValue: {getSessionsByBookId}},
-        {provide: TranslocoService, useValue: {translate}},
+        {provide: TranslocoService, useValue: {translate, getActiveLang: () => 'es'}},
       ]
     });
   });
@@ -108,13 +108,13 @@ describe('BookReadingSessionsComponent', () => {
     expect(component.calculateActualDuration(session)).toBe(330);
     expect(component.getActualDuration(session)).toBe('5m 30s');
     expect(component.getActualDuration(createSession({durationSeconds: 300}))).toBe('5m 30s');
-    expect(component.formatDate(session.startTime)).toBe(new Date(session.startTime).toLocaleString());
-    expect(component.formatSessionDate(session.startTime)).toBe(new Date(session.startTime).toLocaleDateString(undefined, {
+    expect(component.formatDate(session.startTime)).toBe(new Date(session.startTime).toLocaleString('es'));
+    expect(component.formatSessionDate(session.startTime)).toBe(new Date(session.startTime).toLocaleDateString('es', {
       month: 'short',
       day: 'numeric',
       year: 'numeric'
     }));
-    expect(component.formatTime(session.startTime)).toBe(new Date(session.startTime).toLocaleTimeString(undefined, {
+    expect(component.formatTime(session.startTime)).toBe(new Date(session.startTime).toLocaleTimeString('es', {
       hour: 'numeric',
       minute: '2-digit'
     }));

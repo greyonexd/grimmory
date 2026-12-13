@@ -1,3 +1,4 @@
+import {localizedShelf} from '../../../../book/model/shelf.model';
 import {AfterViewChecked, Component, computed, DestroyRef, ElementRef, inject, Input, OnInit, signal, ViewChild} from '@angular/core';
 import {Button} from '@openng/optimus-ui/button';
 import {DecimalPipe} from '@angular/common';
@@ -7,6 +8,8 @@ import {Rating, RatingRateEvent} from '@openng/optimus-ui/rating';
 import {FormsModule} from '@angular/forms';
 import {Book, BookFile, BookMetadata, BookType, ComicMetadata, FileInfo, ReadStatus} from '../../../../book/model/book.model';
 import {UrlHelperService} from '../../../../../shared/service/url-helper.service';
+import {AppButtonComponent} from '../../../../../shared/ui/button/app-button.component';
+import type {CoverAdjustmentData} from '../../../../catalog/cover-adjustment/cover-adjustment.component';
 import {CoverComponent} from '../../../../../shared/components/cover/cover.component';
 import {UserService} from '../../../../settings/user-management/user.service';
 import {ConfirmationService, MenuItem, MessageService} from '@openng/optimus-ui/api';
@@ -15,7 +18,6 @@ import {EmailService} from '../../../../settings/email-v2/email.service';
 import {Tooltip} from '@openng/optimus-ui/tooltip';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {ProgressBar} from '@openng/optimus-ui/progressbar';
-import {MetadataRefreshType} from '../../../model/request/metadata-refresh-type.enum';
 import {Router} from '@angular/router';
 import {take} from 'rxjs/operators';
 import {Menu} from '@openng/optimus-ui/menu';
@@ -26,7 +28,6 @@ import {TieredMenu} from '@openng/optimus-ui/tieredmenu';
 import {BookDialogHelperService} from '../../../../book/service/book-dialog-helper.service';
 import {LibraryService} from '../../../../book/service/library.service';
 import {TagColor, TagComponent} from '../../../../../shared/components/tag/tag.component';
-import {TaskHelperService} from '../../../../settings/task-management/task-helper.service';
 import {formatRangeToken} from '../../../../../shared/browse/facet-ranges';
 import {BOOK_READ_STATUSES} from '../../../../book/data/book-response.models';
 import {
@@ -74,17 +75,17 @@ const PAGE_COUNT_RANGES = [
   standalone: true,
   templateUrl: './metadata-viewer.component.html',
   styleUrl: './metadata-viewer.component.scss',
-  imports: [Button, Rating, FormsModule, Tooltip, DecimalPipe, ProgressBar, Menu, DatePicker, ProgressSpinner, TieredMenu, TagComponent, MetadataTabsComponent, TranslocoDirective, TranslocoPipe, Dialog, Checkbox, CoverComponent]
+  imports: [Button, Rating, FormsModule, Tooltip, DecimalPipe, ProgressBar, Menu, DatePicker, ProgressSpinner, TieredMenu, TagComponent, MetadataTabsComponent, TranslocoDirective, TranslocoPipe, Dialog, Checkbox, CoverComponent, AppButtonComponent]
 })
 export class MetadataViewerComponent implements OnInit, AfterViewChecked {
   private readonly bookService = inject(BookService);
+  protected readonly localizedShelf = localizedShelf;
   private readonly t = inject(TranslocoService);
   private readonly libraryService = inject(LibraryService);
   private readonly bookDialogHelperService = inject(BookDialogHelperService)
   private readonly emailService = inject(EmailService);
   private readonly messageService = inject(MessageService);
   private readonly bookFileService = inject(BookFileService);
-  private readonly taskHelperService = inject(TaskHelperService);
   private readonly authorQueries = inject(AuthorQueryService);
   private readonly queryClient = inject(QueryClient);
   protected urlHelper = inject(UrlHelperService);
@@ -108,7 +109,6 @@ export class MetadataViewerComponent implements OnInit, AfterViewChecked {
       return;
     }
 
-    this.isAutoFetching = false;
     this.selectedReadStatus = value.readStatus ?? ReadStatus.UNREAD;
   }
 
@@ -119,6 +119,22 @@ export class MetadataViewerComponent implements OnInit, AfterViewChecked {
   private readonly activeLang = toSignal(this.t.langChanges$, {initialValue: this.t.getActiveLang()});
   private readonly userState = this.userService.currentUser;
   private readonly appSettings = this.appSettingsService.appSettings;
+
+  protected readonly editableCover = computed<CoverAdjustmentData | null>(() => {
+    const book = this.currentBook();
+    const permissions = this.userState()?.permissions;
+    if (!book?.metadata || !(permissions?.admin || permissions?.canEditMetadata)) return null;
+    const audio = book.primaryFile?.bookType === 'AUDIOBOOK';
+    const version = audio ? book.metadata.audiobookCoverUpdatedOn : book.metadata.coverUpdatedOn;
+    const locked = audio ? book.metadata.audiobookCoverLocked : book.metadata.coverLocked;
+    const source = this.getBookCoverUrl(book);
+    if (!version || !source || locked) return null;
+    return {bookId: book.id, title: book.metadata.title, source, version, target: audio ? 'audiobook' : 'ebook'};
+  });
+
+  protected adjustCover(cover: CoverAdjustmentData) {
+    return this.bookDialogHelperService.openCoverAdjustment(cover);
+  }
 
   readonly providerBadges = computed((): ProviderBadge[] => {
     const metadata = this.currentBook()?.metadata;
@@ -336,7 +352,6 @@ export class MetadataViewerComponent implements OnInit, AfterViewChecked {
   isOverflowing = false;
   isComicSectionExpanded = true;
   showFilePath = false;
-  isAutoFetching = false;
   private metadataCenterViewMode: 'route' | 'dialog' = 'route';
   selectedReadStatus: ReadStatus = ReadStatus.UNREAD;
   isEditingDateFinished = false;
@@ -468,7 +483,7 @@ export class MetadataViewerComponent implements OnInit, AfterViewChecked {
             this.messageService.add({
               severity: 'error',
               summary: this.t.translate('metadata.viewer.toast.deleteSupplementaryErrorSummary'),
-              detail: this.t.translate('metadata.viewer.toast.deleteSupplementaryErrorDetail', { error: error.message || 'Unknown error' })
+              detail: this.t.translate('metadata.viewer.toast.deleteSupplementaryErrorDetail', { error: error.message || this.t.translate('common.unknownError') })
             });
           }
         });
@@ -514,25 +529,12 @@ export class MetadataViewerComponent implements OnInit, AfterViewChecked {
             this.messageService.add({
               severity: 'error',
               summary: this.t.translate('metadata.viewer.toast.deleteFormatErrorSummary'),
-              detail: this.t.translate('metadata.viewer.toast.deleteFormatErrorDetail', { error: error.message || 'Unknown error' })
+              detail: this.t.translate('metadata.viewer.toast.deleteFormatErrorDetail', { error: error.message || this.t.translate('common.unknownError') })
             });
           }
         });
       }
     });
-  }
-
-  quickRefresh(bookId: number) {
-    this.isAutoFetching = true;
-
-    this.taskHelperService.refreshMetadataTask({
-      refreshType: MetadataRefreshType.BOOKS,
-      bookIds: [bookId],
-    }).subscribe();
-
-    setTimeout(() => {
-      this.isAutoFetching = false;
-    }, 15000);
   }
 
   quickSend(book: Book) {
@@ -1027,7 +1029,7 @@ export class MetadataViewerComponent implements OnInit, AfterViewChecked {
   formatDate(dateString: string | undefined): string {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(this.t.getActiveLang(), {
       year: 'numeric',
       month: 'short',
       day: 'numeric'

@@ -92,11 +92,11 @@ export class BookReadingSessionsComponent implements OnInit, OnChanges {
   }
 
   formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleString();
+    return new Date(dateString).toLocaleString(this.t.getActiveLang());
   }
 
   formatSessionDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString(undefined, {
+    return new Date(dateString).toLocaleDateString(this.t.getActiveLang(), {
       month: 'short',
       day: 'numeric',
       year: 'numeric'
@@ -104,7 +104,7 @@ export class BookReadingSessionsComponent implements OnInit, OnChanges {
   }
 
   formatTime(dateString: string): string {
-    return new Date(dateString).toLocaleTimeString(undefined, {
+    return new Date(dateString).toLocaleTimeString(this.t.getActiveLang(), {
       hour: 'numeric',
       minute: '2-digit'
     });

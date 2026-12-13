@@ -221,7 +221,7 @@
                     [dropdown]="false"
                     (onKeyUp)="onAuthorInputKeyUp($event)"
                     (onSelect)="onAuthorInputSelect($event)"
-                    placeholder="Add author..."
+                    [placeholder]="'metadata.editor.addAuthor' | transloco"
                   />
                 </div>
                 @if (!book.metadata!['authorsLocked']) {
@@ -727,16 +727,6 @@
                 [pTooltip]="t('fetchFromFileTooltip')"
                 tooltipPosition="top" />
             }
-            <p-button
-              [label]="isAutoFetching ? t('fetchingBtn') : t('autoFetchBtn')"
-              [icon]="isAutoFetching ? 'pi pi-spin pi-spinner' : 'pi pi-bolt'"
-              [outlined]="true"
-              severity="info"
-              (onClick)="autoFetch(book.id)"
-              [disabled]="isAutoFetching"
-              [pTooltip]="t('autoFetchTooltip')"
-              tooltipPosition="top" />
-            <p-divider layout="vertical"/>
             <p-button [label]="t('unlockAllBtn')" icon="pi pi-lock-open" [outlined]="true" severity="success" (onClick)="unlockAll()" [pTooltip]="t('unlockAllTooltip')" tooltipPosition="top" />
             <p-button [label]="t('lockAllBtn')" icon="pi pi-lock" [outlined]="true" severity="warn" (onClick)="lockAll()" [pTooltip]="t('lockAllTooltip')" tooltipPosition="top" />
             <p-divider layout="vertical"/>
@@ -792,14 +782,6 @@
                   [pTooltip]="t('fetchFromFileBtn')"
                   tooltipPosition="top" />
               }
-              <p-button
-                icon="pi pi-bolt"
-                [outlined]="true"
-                severity="info"
-                (onClick)="autoFetch(book.id)"
-                [disabled]="isAutoFetching"
-                [pTooltip]="t('autoFetchBtn')"
-                tooltipPosition="top" />
 
               <p-button
                 icon="pi pi-lock-open"

@@ -7,8 +7,7 @@ export type PaletteItemKind =
   | 'author'
   | 'series'
   | 'shelf'
-  | 'magicShelf'
-  | 'library';
+  | 'magicShelf';
 
 export interface PaletteBookMeta {
   thumbnailUrl: string | null;

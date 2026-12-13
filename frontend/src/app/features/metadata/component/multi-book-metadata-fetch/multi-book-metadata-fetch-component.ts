@@ -1,3 +1,4 @@
+import {TranslocoPipe} from '@jsverse/transloco';
 import {Component, effect, inject, Input, OnChanges, OnInit, SimpleChanges} from '@angular/core';
 
 import {MetadataRefreshType} from '../../model/request/metadata-refresh-type.enum';
@@ -14,7 +15,7 @@ import {Button} from '@openng/optimus-ui/button';
   standalone: true,
   templateUrl: './multi-book-metadata-fetch-component.html',
   styleUrl: './multi-book-metadata-fetch-component.scss',
-  imports: [MetadataFetchOptionsComponent, FormsModule, Button],
+  imports: [TranslocoPipe, MetadataFetchOptionsComponent, FormsModule, Button],
 })
 export class MultiBookMetadataFetchComponent implements OnInit, OnChanges {
   private readonly dynamicDialogConfig = inject(DynamicDialogConfig);

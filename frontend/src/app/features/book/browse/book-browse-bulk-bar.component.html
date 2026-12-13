@@ -86,13 +86,6 @@
   </app-menu>
 
   <app-menu #bulkMetadataMenu [ariaLabel]="'common.metadata' | transloco">
-    @if (bulkPermissions().canAutoFetchMetadata) {
-      <app-menu-item value="fetch-metadata" [disabled]="isResolving()" (selected)="commands.fetchMetadata()">{{ 'book.menu.fetchMetadata' | transloco }}</app-menu-item>
-    }
-    @if (bulkPermissions().canCustomFetchMetadata) {
-      <app-menu-item value="fetch-metadata-with-options" [disabled]="isResolving()" (selected)="commands.fetchMetadataWithOptions()">{{ 'book.menu.fetchMetadataWithOptions' | transloco }}</app-menu-item>
-    }
-    <app-menu-separator [class]="autoSeparatorClass" />
     @if (bulkPermissions().canLockUnlockMetadata) {
       <app-menu-item value="lock-metadata" [disabled]="isResolving()" (selected)="commands.setMetadataLocks(true)">{{ 'metadata.editor.lockAllBtn' | transloco }}</app-menu-item>
       <app-menu-item value="unlock-metadata" [disabled]="isResolving()" (selected)="commands.setMetadataLocks(false)">{{ 'metadata.editor.unlockAllBtn' | transloco }}</app-menu-item>

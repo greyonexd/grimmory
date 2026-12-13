@@ -1032,7 +1032,7 @@ export class PdfReaderComponent implements OnInit, OnDestroy {
       this.messageService.add({
         severity: 'error',
         summary: this.t.translate('common.error'),
-        detail: 'Failed to load Document Viewer. Check browser console for details.'
+        detail: this.t.translate('readerPdf.viewerLoadFailed')
       });
     }
   }

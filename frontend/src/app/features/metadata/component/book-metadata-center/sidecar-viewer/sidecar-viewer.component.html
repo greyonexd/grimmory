@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; prefix: 'metadata.sidecar'">
+<ng-container *transloco="let t; let lang = currentLang; prefix: 'metadata.sidecar'">
 <div class="sidecar-viewer">
   <div class="sidecar-header">
     <div class="header-info">
@@ -68,7 +68,7 @@
           <div class="content-meta">
             <span class="meta-item">
               <i class="pi pi-clock"></i>
-              {{ t('generatedLabel') }} {{ sidecar.generatedAt | date:'medium' }}
+              {{ t('generatedLabel') }} {{ sidecar.generatedAt | localizedDate:'medium':lang }}
             </span>
             <span class="meta-item">
               <i class="pi pi-tag"></i>

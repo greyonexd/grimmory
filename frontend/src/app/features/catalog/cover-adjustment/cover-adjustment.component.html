@@ -1,0 +1,50 @@
+<section *transloco="let t" class="adjustment" (keydown.escape)="!saving() && ref.close()">
+  <header>
+    <h2 id="adjust-cover-title" class="m-0 text-xl font-semibold">{{ t('coverAdjust.title') }}</h2>
+    <p class="m-0 text-sm text-text-secondary">{{ data.title }}</p>
+  </header>
+
+  @if (image(); as cover) {
+    <div class="stage">
+      <div class="frame" [style.--cover-ratio]="cover.naturalWidth / cover.naturalHeight" [class.dragging]="dragging()">
+        <canvas #canvas tabindex="0" role="group" [attr.aria-label]="t('coverAdjust.frame')" aria-describedby="cover-pan-hint"
+          [width]="cover.naturalWidth" [height]="cover.naturalHeight"
+          (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="end($event)"
+          (pointercancel)="end($event)" (lostpointercapture)="end($event)" (keydown)="keyPan($event)"></canvas>
+      </div>
+    </div>
+    <p class="hint" id="cover-pan-hint"><span class="pointer-hint">{{ t('coverAdjust.hint') }}</span><span class="touch-hint">{{ t('coverAdjust.touchHint') }}</span></p>
+    <div class="controls">
+      <label class="control">
+        <span>{{ t('coverAdjust.zoom') }}</span><output>{{ zoomPercent() }} %</output>
+        <input #zoom type="range" min="100" max="250" step="1" [value]="zoomPercent()"
+          [attr.aria-label]="t('coverAdjust.zoom')" [attr.aria-valuetext]="zoomPercent() + ' %'" [disabled]="saving()"
+          (input)="adjust(zoom.valueAsNumber / 100, frame().angle)" />
+      </label>
+      <label class="control">
+        <span>{{ t('coverAdjust.rotate') }}</span><output>{{ angleLabel() }}</output>
+        <input #angle type="range" min="-15" max="15" step="0.5" [value]="frame().angle"
+          [attr.aria-label]="t('coverAdjust.rotate')" [attr.aria-valuetext]="angleLabel()" [disabled]="saving()"
+          (input)="adjust(frame().zoom, angle.valueAsNumber)" />
+      </label>
+    </div>
+  } @else if (!error()) {
+    <p class="stage text-sm text-text-secondary" role="status">{{ t('coverAdjust.loading') }}</p>
+  }
+
+  @if (error(); as key) { <p class="m-0 text-sm" role="alert">{{ t(key) }}</p> }
+  <footer>
+    @if (image()) {
+      <app-button variant="ghost" [label]="t('coverAdjust.reset')" [disabled]="!changed() || saving()" (clicked)="reset()" />
+    }
+    <div class="ml-auto flex items-center gap-2">
+      <app-button [label]="t('common.cancel')" [disabled]="saving()" (clicked)="ref.close()" />
+      @if (error() === 'coverAdjust.loadError') {
+        <app-button variant="solid" tone="primary" [label]="t('common.retry')" (clicked)="load()" />
+      } @else {
+        <app-button variant="solid" tone="primary" [label]="t('common.save')" [disabled]="!changed() || error() === 'coverAdjust.changed'"
+          [loading]="saving()" (clicked)="save()" />
+      }
+    </div>
+  </footer>
+</section>

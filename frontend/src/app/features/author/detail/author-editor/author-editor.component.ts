@@ -1,7 +1,7 @@
 import {Component, inject, input, Input, linkedSignal, OnInit, output} from '@angular/core';
 import {injectMutation} from '@tanstack/angular-query';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
-import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
+import {TranslocoDirective, TranslocoService, TranslocoPipe} from '@jsverse/transloco';
 import {Button} from '@openng/optimus-ui/button';
 import {InputText} from '@openng/optimus-ui/inputtext';
 import {Textarea} from '@openng/optimus-ui/textarea';
@@ -22,7 +22,7 @@ import {AuthorPhotoSearchComponent} from '../author-photo-search/author-photo-se
   standalone: true,
   templateUrl: './author-editor.component.html',
   styleUrls: ['./author-editor.component.scss'],
-  imports: [
+  imports: [TranslocoPipe,
     ReactiveFormsModule,
     TranslocoDirective,
     Button,

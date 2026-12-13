@@ -31,7 +31,7 @@ import {EpubCustomFontService} from './features/fonts/custom-font.service';
 import {TextSelectionAction, TextSelectionPopupComponent} from './shared/selection-popup.component';
 import {NoteDialogResult, ReaderNoteDialogComponent} from './dialogs/note-dialog.component';
 import {EbookShortcutsHelpComponent} from './dialogs/shortcuts-help.component';
-import {TranslocoPipe} from '@jsverse/transloco';
+import {TranslocoPipe, TranslocoService} from '@jsverse/transloco';
 import {RelocateProgressData} from './state/progress.service';
 import {WakeLockService} from '../../../shared/service/wake-lock.service';
 import {ViewEvent} from './core/view-manager.service';
@@ -81,6 +81,7 @@ interface PendingInitialChapterRestore {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EbookReaderComponent implements OnInit {
+  private readonly t = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
   private static readonly MAX_CHAPTER_PROGRESS_PERCENT = 99.9;
   private static readonly INITIAL_CHAPTER_RESTORE_RETRY_MS = 100;
@@ -276,7 +277,7 @@ export class EbookReaderComponent implements OnInit {
       catchError((err) => {
         console.error('Failed to load ebook', err);
         this.isLoading.set(false);
-        this.messageService.add({severity: 'error', summary: 'Error', detail: 'Failed to load book'});
+        this.messageService.add({severity: 'error', summary: this.t.translate('common.error'), detail: this.t.translate('readerEbook.bookLoadFailed')});
         return of(null);
       }),
       takeUntilDestroyed(this.destroyRef)

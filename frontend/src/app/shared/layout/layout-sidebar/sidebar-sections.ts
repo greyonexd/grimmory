@@ -1,11 +1,8 @@
-import { Library } from '../../../features/book/model/library.model';
 import { Shelf } from '../../../features/book/model/shelf.model';
 import { MagicShelf } from '../../../features/magic-shelf/service/magic-shelf.service';
-import { LibraryHealthService } from '../../../features/book/service/library-health.service';
 import { SortPref } from '../sidebar-sort-preferences';
 
 import {
-  libraryBrowseScope,
   magicShelfBrowseScope,
   shelfBrowseScope,
   UNSHELVED_BROWSE_SCOPE,
@@ -16,10 +13,6 @@ import { buildHomeNavItems } from '../navigation/nav-catalog';
 export interface HomeCounts {
   series: number;
   authors: number;
-}
-
-export interface LibrarySectionDeps {
-  health: Pick<LibraryHealthService, 'isUnhealthy'>;
 }
 
 type TranslateFn = (key: string) => string;
@@ -62,35 +55,6 @@ function homeItemBookCount(itemId: string, counts: HomeCounts): number | undefin
     case 'authors': return counts.authors;
     default: return undefined;
   }
-}
-
-export function buildLibrarySection(
-  libraries: Library[],
-  sort: SortPref,
-  translate: TranslateFn,
-  deps: LibrarySectionDeps,
-): SidebarSection[] {
-  const sorted = sortByPref(withIds(libraries), sort);
-  if (sorted.length === 0) return [];
-
-  return [{
-    id: 'libraries',
-    menuKey: 'library',
-    label: translate('layout.menu.libraries'),
-    type: 'library',
-    expandable: true,
-    items: sorted.map((library) => ({
-      id: `library:${library.id}`,
-      label: library.name,
-      type: 'library',
-      menuTarget: {type: 'library', entity: library},
-      icon: library.icon || undefined,
-      iconType: library.iconType ?? undefined,
-      routerLink: [`/library/${library.id}/books`],
-      bookScope: libraryBrowseScope(library.id),
-      unhealthy: deps.health.isUnhealthy(library.id),
-    })),
-  }];
 }
 
 export function buildShelfSection(

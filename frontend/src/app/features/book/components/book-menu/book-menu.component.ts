@@ -5,7 +5,6 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
   output,
   signal,
   viewChild,
@@ -20,7 +19,6 @@ import {
 import {injectMutation, injectQuery} from '@tanstack/angular-query';
 
 import {AppMenuComponent, type ContextMenuRequest} from '../../../../shared/ui/menu/app-menu.component';
-import {AppMenuCheckboxComponent} from '../../../../shared/ui/menu/app-menu-checkbox.component';
 import {AppMenuItemComponent} from '../../../../shared/ui/menu/app-menu-item.component';
 import {AppMenuRadioGroupComponent} from '../../../../shared/ui/menu/app-menu-radio-group.component';
 import {AppMenuRadioComponent} from '../../../../shared/ui/menu/app-menu-radio.component';
@@ -30,7 +28,6 @@ import {
   type ShelfMembershipItem,
 } from '../../../../shared/components/shelf-menu/shelf-membership-menu.component';
 import {UserService} from '../../../settings/user-management/user.service';
-import {MetadataSourceCommandService} from '../../../metadata/sources/metadata-source-command.service';
 import {BookCommandService} from '../../data/book-command.service';
 import {ShelfCommandService} from '../../../shelf/data/shelf-command.service';
 import {
@@ -39,7 +36,6 @@ import {
 } from '../../data/book-command-pending-state';
 import {
   bookActionPermissions,
-  bookCoverTargets,
 } from '../../data/book-actions';
 import {
   BOOK_READ_STATUS_LABEL_KEYS,
@@ -63,7 +59,6 @@ import {BookDialogHelperService} from '../../service/book-dialog-helper.service'
   imports: [
     TranslocoPipe,
     AppMenuComponent,
-    AppMenuCheckboxComponent,
     AppMenuItemComponent,
     AppMenuRadioGroupComponent,
     AppMenuRadioComponent,
@@ -75,7 +70,6 @@ import {BookDialogHelperService} from '../../service/book-dialog-helper.service'
 export class BookMenuComponent {
   private readonly userService = inject(UserService);
   private readonly dialogHelper = inject(BookDialogHelperService);
-  private readonly metadataSourceCommands = inject(MetadataSourceCommandService);
   private readonly bookCommands = inject(BookCommandService);
   private readonly shelfCommands = inject(ShelfCommandService);
   private readonly shelfQuery = inject(ShelfQueryService);
@@ -108,7 +102,6 @@ export class BookMenuComponent {
   });
   private readonly readStatusMutation = injectMutation(() => withLegacyBookCache(
     this.bookCommands.setReadStatus(), legacyBookCachePatches.readStatus));
-  private readonly refreshMetadataMutation = injectMutation(() => this.metadataSourceCommands.refreshMetadata());
   private readonly deleteBooksMutation = injectMutation(() => {
     const options = withLegacyBookCache(
       this.bookCommands.deleteBooks(), legacyBookCachePatches.deleteBooks);
@@ -120,19 +113,6 @@ export class BookMenuComponent {
       },
     } satisfies typeof options;
   });
-  private readonly metadataLocksMutation = injectMutation(() => {
-    const options = withLegacyBookCache(
-      this.bookCommands.setAllMetadataLocks(), legacyBookCachePatches.metadataAllLocks);
-    return {
-      ...options,
-      onError: async (error, variables, onMutateResult, context) => {
-        await options.onError?.(error, variables, onMutateResult, context);
-        this.metadataLocked.set(this.book()?.metadata?.allMetadataLocked ?? false);
-      },
-    } satisfies typeof options;
-  });
-  private readonly generateCoverMutation = injectMutation(() => this.bookCommands.generateCover());
-
   protected readonly readStatusTargets = BOOK_READ_STATUS_TARGETS;
   protected readonly clearReadStatus = CLEAR_BOOK_READ_STATUS;
   protected readonly clearReadStatusLabelKey = BOOK_READ_STATUS_LABEL_KEYS[CLEAR_BOOK_READ_STATUS];
@@ -158,15 +138,6 @@ export class BookMenuComponent {
       .map(shelf => ({id: shelf.id, name: shelf.name, checked: onShelfIds.has(shelf.id)}));
   });
   protected readonly newTabIcon: LucideIconData = LucideSquareArrowUpRightExit.icon;
-  protected readonly hasMetadataActions = computed(() => {
-    const permissions = this.actionPermissions();
-    return permissions.canEditMetadata || permissions.canLockUnlockMetadata;
-  });
-  protected readonly metadataLocked = linkedSignal(
-    () => this.book()?.metadata?.allMetadataLocked ?? false,
-  );
-  protected readonly metadataLockPending = computed(() => this.metadataLocksMutation.isPending());
-
   openFor(book: BookSummary, request: ContextMenuRequest): void {
     if (!request.contextmenu && this.openMenuBookId() === book.id) {
       this.rootMenu().close();
@@ -217,31 +188,8 @@ export class BookMenuComponent {
     this.readStatusMutation.mutate({bookIds: [this.book()!.id], status});
   }
 
-  protected onSearchMetadata(): void {
-    this.router.navigate(['/book', this.book()!.id], {queryParams: {tab: 'match'}});
-  }
-
-  protected onFetchMetadata(): void {
-    this.refreshMetadataMutation.mutate({refreshType: 'BOOKS', bookIds: [this.book()!.id]});
-  }
-
-  protected onFetchMetadataWithOptions(): void {
-    void this.dialogHelper.openMetadataRefreshDialog(new Set([this.book()!.id]));
-  }
-
   protected onEditMetadata(): void {
     this.router.navigate(['/book', this.book()!.id], {queryParams: {tab: 'edit'}});
-  }
-
-  protected onGenerateCover(): void {
-    const book = this.book()!;
-    for (const target of bookCoverTargets(book, 'generate')) {
-      this.generateCoverMutation.mutate({bookId: book.id, target});
-    }
-  }
-
-  protected onMetadataLockChange(locked: boolean): void {
-    this.metadataLocksMutation.mutate({bookIds: [this.book()!.id], locked});
   }
 
   protected onDeleteRequested(): void {

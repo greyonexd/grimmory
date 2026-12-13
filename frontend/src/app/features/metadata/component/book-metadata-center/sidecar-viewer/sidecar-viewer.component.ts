@@ -12,7 +12,8 @@ import {MessageService} from '@openng/optimus-ui/api';
 import {Button} from '@openng/optimus-ui/button';
 import {Tag} from '@openng/optimus-ui/tag';
 import {Tooltip} from '@openng/optimus-ui/tooltip';
-import {DatePipe, JsonPipe} from '@angular/common';
+import {JsonPipe} from '@angular/common';
+import {LocalizedDatePipe} from '../../../../../shared/pipes/localized-date.pipe';
 import {TranslocoDirective, TranslocoPipe, TranslocoService} from '@jsverse/transloco';
 
 @Component({
@@ -20,7 +21,7 @@ import {TranslocoDirective, TranslocoPipe, TranslocoService} from '@jsverse/tran
   standalone: true,
   templateUrl: './sidecar-viewer.component.html',
   styleUrls: ['./sidecar-viewer.component.scss'],
-  imports: [Button, Tag, Tooltip, JsonPipe, DatePipe, TranslocoDirective, TranslocoPipe]
+  imports: [Button, Tag, Tooltip, JsonPipe, LocalizedDatePipe, TranslocoDirective, TranslocoPipe]
 })
 export class SidecarViewerComponent implements OnDestroy {
   private readonly sidecarService = inject(SidecarService);

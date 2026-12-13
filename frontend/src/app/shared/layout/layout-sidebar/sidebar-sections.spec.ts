@@ -1,21 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { Library } from '../../../features/book/model/library.model';
 import { Shelf } from '../../../features/book/model/shelf.model';
 import { MagicShelf } from '../../../features/magic-shelf/service/magic-shelf.service';
 import { normalizeSortPref } from '../sidebar-sort-preferences';
 import {
   buildHomeSection,
-  buildLibrarySection,
   buildMagicShelfSection,
   buildShelfSection,
 } from './sidebar-sections';
 
 const translate = (key: string): string => key;
-
-function library(overrides: Partial<Library> & { name: string }): Library {
-  return { paths: [], watch: false, ...overrides };
-}
 
 function shelf(overrides: Partial<Shelf> & { name: string }): Shelf {
   return { ...overrides };
@@ -24,10 +18,6 @@ function shelf(overrides: Partial<Shelf> & { name: string }): Shelf {
 function magicShelf(overrides: Partial<MagicShelf> & { name: string }): MagicShelf {
   return { filterJson: '{}', ...overrides };
 }
-
-const libraryDeps = {
-  health: { isUnhealthy: (id: number) => id === 99 },
-};
 
 describe('normalizeSortPref', () => {
   it('defaults to name/asc and only honors known field/order values', () => {
@@ -56,66 +46,6 @@ describe('buildHomeSection', () => {
       series: 3,
       authors: 7,
     });
-  });
-});
-
-describe('buildLibrarySection', () => {
-  it('returns no section when no libraries are persisted', () => {
-    expect(buildLibrarySection([], { field: 'name', order: 'asc' }, translate, libraryDeps)).toEqual([]);
-    expect(buildLibrarySection(
-      [library({ name: 'pending' })],
-      { field: 'name', order: 'asc' },
-      translate,
-      libraryDeps,
-    )).toEqual([]);
-  });
-
-  it('sorts ascending and descending by name', () => {
-    const libs = [
-      library({ id: 1, name: 'Charlie' }),
-      library({ id: 2, name: 'Alpha' }),
-      library({ id: 3, name: 'Bravo' }),
-    ];
-
-    const asc = buildLibrarySection(libs, { field: 'name', order: 'asc' }, translate, libraryDeps);
-    expect(asc[0].items?.map((item) => item.label)).toEqual(['Alpha', 'Bravo', 'Charlie']);
-
-    const desc = buildLibrarySection(libs, { field: 'name', order: 'desc' }, translate, libraryDeps);
-    expect(desc[0].items?.map((item) => item.label)).toEqual(['Charlie', 'Bravo', 'Alpha']);
-  });
-
-  it('sorts by id when requested', () => {
-    const libs = [
-      library({ id: 3, name: 'Gamma' }),
-      library({ id: 1, name: 'Alpha' }),
-      library({ id: 2, name: 'Beta' }),
-    ];
-
-    const result = buildLibrarySection(libs, { field: 'id', order: 'asc' }, translate, libraryDeps);
-    expect(result[0].items?.map((item) => item.id)).toEqual(['library:1', 'library:2', 'library:3']);
-  });
-
-  it('renders each library with route, health, and icon metadata', () => {
-    const libs = [library({ id: 5, name: 'Fiction', icon: 'book', iconType: 'LUCIDE' })];
-
-    const [section] = buildLibrarySection(libs, { field: 'name', order: 'asc' }, translate, libraryDeps);
-    expect(section.items?.[0]).toMatchObject({
-      id: 'library:5',
-      label: 'Fiction',
-      type: 'library',
-      menuTarget: {type: 'library', entity: libs[0]},
-      icon: 'book',
-      iconType: 'LUCIDE',
-      routerLink: ['/library/5/books'],
-      unhealthy: false,
-    });
-  });
-
-  it('flags unhealthy libraries via the injected health service', () => {
-    const libs = [library({ id: 99, name: 'Broken' })];
-
-    const [section] = buildLibrarySection(libs, { field: 'name', order: 'asc' }, translate, libraryDeps);
-    expect(section.items?.[0].unhealthy).toBe(true);
   });
 });
 

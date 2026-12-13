@@ -9,7 +9,6 @@ import { BookDialogHelperService } from '../book/service/book-dialog-helper.serv
 import { BookPageParams, EMPTY_FACET_SELECTION } from '../book/data/book-query-params';
 import { BookSummary } from '../book/data/book-response.models';
 import { BookQueryService } from '../book/data/book-query.service';
-import { LibraryService } from '../book/service/library.service';
 import { ShelfService } from '../book/service/shelf.service';
 import { MagicShelfService } from '../magic-shelf/service/magic-shelf.service';
 import { UserService } from '../settings/user-management/user.service';
@@ -48,7 +47,6 @@ export class CommandPaletteService {
   private readonly queryClient = inject(QueryClient);
   private readonly shelfService = inject(ShelfService);
   private readonly magicShelfService = inject(MagicShelfService);
-  private readonly libraryService = inject(LibraryService);
   private readonly dialogLauncherService = inject(DialogLauncherService);
   private readonly bookDialogHelperService = inject(BookDialogHelperService);
   private readonly customSvgService = inject(CustomSvgService);
@@ -119,7 +117,6 @@ export class CommandPaletteService {
         }
       }
     };
-    collect(this.indexedLibraries());
     collect(this.indexedShelves());
     collect(this.indexedMagicShelves());
   }
@@ -172,7 +169,6 @@ export class CommandPaletteService {
     const defs: GroupDef[] = [
       { kind: 'shelf', source: this.indexedShelves(), cap: 10 },
       { kind: 'magicShelf', source: this.indexedMagicShelves(), cap: 10 },
-      { kind: 'library', source: this.indexedLibraries(), cap: 10 },
       { kind: 'page', source: this.indexedPages(), cap: 10 },
       { kind: 'action', source: this.indexedActions(), cap: 10 },
     ];
@@ -262,19 +258,6 @@ export class CommandPaletteService {
         icon: shelf.icon ? toIconSelection(shelf.icon, shelf.iconType) : undefined,
         searchText: normalizeLocalSearchTerm(shelf.name),
         route: [`/magic-shelf/${shelf.id}/books`],
-      }))
-  );
-
-  private readonly indexedLibraries = computed<PaletteItem[]>(() =>
-    this.libraryService.libraries()
-      .filter((library) => library.id != null)
-      .map((library) => ({
-        id: `library:${library.id}`,
-        kind: 'library' as const,
-        title: library.name,
-        icon: library.icon ? toIconSelection(library.icon, library.iconType) : undefined,
-        searchText: normalizeLocalSearchTerm(library.name),
-        route: [`/library/${library.id}/books`],
       }))
   );
 

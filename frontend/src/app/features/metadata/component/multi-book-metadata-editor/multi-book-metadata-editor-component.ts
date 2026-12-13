@@ -4,7 +4,8 @@ import {DynamicDialogConfig, DynamicDialogRef} from '@openng/optimus-ui/dynamicd
 import {BookService} from '../../../book/service/book.service';
 import {UserService} from '../../../settings/user-management/user.service';
 import {MetadataEditorComponent} from '../book-metadata-center/metadata-editor/metadata-editor.component';
-import {MetadataSearcherComponent} from '../book-metadata-center/metadata-searcher/metadata-searcher.component';
+import {EditionSearchComponent} from '../../../catalog/edition-search.component';
+import {TranslocoDirective} from '@jsverse/transloco';
 import {Button} from '@openng/optimus-ui/button';
 import {injectQuery} from '@tanstack/angular-query';
 
@@ -12,7 +13,8 @@ import {injectQuery} from '@tanstack/angular-query';
   selector: 'app-multi-book-metadata-editor-component',
   imports: [
     MetadataEditorComponent,
-    MetadataSearcherComponent,
+    EditionSearchComponent,
+    TranslocoDirective,
     Tab,
     TabList,
     TabPanel,
@@ -33,7 +35,7 @@ export class MultiBookMetadataEditorComponent {
   bookIds: number[] = this.config.data?.bookIds ?? [];
   loading = false;
 
-  private readonly currentIndex = signal(0);
+  protected readonly currentIndex = signal(0);
   private readonly currentBookId = computed(() => this.bookIds[this.currentIndex()] ?? null);
   private readonly bookDetailQuery = injectQuery(() => ({
     ...this.bookService.bookDetailQueryOptions(this.currentBookId() ?? -1, true),

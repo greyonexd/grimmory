@@ -1,3 +1,4 @@
+<ng-container *transloco="let lang = currentLang">
 @if (isOpen()) {
   <div class="sidebar-overlay" role="button" tabindex="0" (click)="onOverlayClick()" (keydown.enter)="onOverlayClick()" [class.closing]="closing()">
     <aside class="sidebar" role="button" tabindex="0" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" [class.closing]="closing()">
@@ -77,7 +78,7 @@
                   <li class="reader-list-item" role="button" tabindex="0" (click)="onBookmarkClick(bookmark.cfi!)" (keydown.enter)="onBookmarkClick(bookmark.cfi!)">
                     <div class="item-content">
                       <span class="item-title">{{ bookmark.title }}</span>
-                      <span class="item-meta">{{ bookmark.createdAt | date: 'MMM d, y' }}</span>
+                      <span class="item-meta">{{ bookmark.createdAt | localizedDate:'mediumDate':lang }}</span>
                     </div>
                     <button type="button" class="delete-btn" (click)="onDeleteBookmark($event, bookmark.id)" [attr.aria-label]="'readerCbx.sidebar.deleteBookmark' | transloco">
                       <app-reader-icon name="trash" [size]="16" />
@@ -124,7 +125,7 @@
                         @if (note.chapterTitle) {
                           <span class="item-chapter">{{ note.chapterTitle }}</span>
                         }
-                        <span class="item-meta">{{ note.createdAt | date: 'MMM d, y' }}</span>
+                        <span class="item-meta">{{ note.createdAt | localizedDate:'mediumDate':lang }}</span>
                       </div>
                       <div class="action-buttons">
                         <button type="button" class="edit-btn" (click)="onEditNote($event, note)" [attr.aria-label]="'readerCbx.sidebar.editNote' | transloco">
@@ -157,3 +158,4 @@
     </aside>
   </div>
 }
+</ng-container>

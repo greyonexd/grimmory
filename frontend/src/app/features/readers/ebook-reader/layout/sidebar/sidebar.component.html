@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; prefix: 'readerEbook.sidebar'">
+<ng-container *transloco="let t; let lang = currentLang; prefix: 'readerEbook.sidebar'">
 @if (isOpen()) {
   <div class="sidebar-overlay" role="button" tabindex="0" (click)="onOverlayClick()" (keydown.enter)="onOverlayClick()" [class.closing]="closing()">
     <aside class="sidebar" role="button" tabindex="0" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" [class.closing]="closing()">
@@ -101,7 +101,7 @@
                   <li class="reader-list-item" role="button" tabindex="0" (click)="onBookmarkClick(bookmark.cfi!)" (keydown.enter)="onBookmarkClick(bookmark.cfi!)">
                     <div class="item-content">
                       <span class="item-title">{{ bookmark.title }}</span>
-                      <span class="item-meta">{{ bookmark.createdAt | date: 'MMM d, y' }}</span>
+                      <span class="item-meta">{{ bookmark.createdAt | localizedDate:'mediumDate':lang }}</span>
                     </div>
                     <button type="button" class="delete-btn" (click)="onDeleteBookmark($event, bookmark.id)" [attr.aria-label]="t('deleteBookmark')">
                       <app-reader-icon name="trash" [size]="16" />
@@ -129,7 +129,7 @@
                       @if (annotation.chapterTitle) {
                         <span class="item-chapter">{{ annotation.chapterTitle }}</span>
                       }
-                      <span class="item-meta">{{ annotation.createdAt | date: 'MMM d, y' }}</span>
+                      <span class="item-meta">{{ annotation.createdAt | localizedDate:'mediumDate':lang }}</span>
                     </div>
                     <button type="button" class="delete-btn" (click)="onDeleteAnnotation($event, annotation.id)" [attr.aria-label]="t('deleteHighlight')">
                       <app-reader-icon name="trash" [size]="16" />

@@ -1,5 +1,5 @@
 import {Component, computed, DestroyRef, effect, inject} from '@angular/core';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {TableModule} from '@openng/optimus-ui/table';
 import {InputText} from '@openng/optimus-ui/inputtext';
@@ -67,18 +67,14 @@ export class MetadataProviderSettingsComponent {
 
   selectedAmazonDomain = 'com';
 
-  googleLanguages = [
-    {label: 'Dutch', value: 'nl'},
-    {label: 'English', value: 'en'},
-    {label: 'French', value: 'fr'},
-    {label: 'German', value: 'de'},
-    {label: 'Italian', value: 'it'},
-    {label: 'Japanese', value: 'ja'},
-    {label: 'Polish', value: 'pl'},
-    {label: 'Portuguese', value: 'pt'},
-    {label: 'Spanish', value: 'es'},
-    {label: 'Swedish', value: 'sv'}
-  ];
+  private readonly locale = toSignal(this.t.langChanges$, {initialValue: this.t.getActiveLang()});
+
+  private displayOptions(codes: string[], type: 'language' | 'region') {
+    const names = new Intl.DisplayNames(this.locale(), {type});
+    return codes.map(value => ({label: names.of(value) ?? value, value}));
+  }
+
+  readonly googleLanguages = computed(() => this.displayOptions(['nl', 'en', 'fr', 'de', 'it', 'ja', 'pl', 'pt', 'es', 'sv'], 'language'));
 
   selectedGoogleLanguage = '';
 
@@ -95,18 +91,7 @@ export class MetadataProviderSettingsComponent {
     {label: 'audible.in', value: 'in'}
   ];
 
-  appleBooksCountries = [
-    {label: 'US', value: 'US'},
-    {label: 'CA', value: 'CA'},
-    {label: 'GB', value: 'GB'},
-    {label: 'DE', value: 'DE'},
-    {label: 'FR', value: 'FR'},
-    {label: 'PL', value: 'PL'},
-    {label: 'JP', value: 'JP'},
-    {label: 'AU', value: 'AU'},
-    {label: 'IT', value: 'IT'},
-    {label: 'ES', value: 'ES'},
-  ]
+  readonly appleBooksCountries = computed(() => this.displayOptions(['US', 'CA', 'GB', 'DE', 'FR', 'PL', 'JP', 'AU', 'IT', 'ES'], 'region'));
 
   selectedAppleBooksCountry = 'US';
   selectedAudibleDomain = 'com';

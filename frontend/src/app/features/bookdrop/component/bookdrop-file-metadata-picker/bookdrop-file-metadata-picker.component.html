@@ -48,7 +48,7 @@
                 <p-image
                   class="thumbnail"
                   [src]="metadataForm.get('thumbnailUrl')?.value"
-                  alt="Image"
+                  [alt]="'bookdrop.image' | transloco"
                   appendTo="body"
                   lazyLoad
                   [preview]="true"
@@ -74,7 +74,7 @@
                 <p-image
                 class="thumbnail"
                 [src]="fetchedMetadata.thumbnailUrl!"
-                alt="Image"
+                [alt]="'bookdrop.image' | transloco"
                 appendTo="body"
                 lazyLoad
                 [preview]="true"
@@ -193,7 +193,7 @@
                     [dropdown]="false"
                     (onKeyUp)="onAuthorInputKeyUp($event)"
                     (onSelect)="onAuthorInputSelect($event)"
-                    placeholder="Add author..."
+                    [placeholder]="'metadata.editor.addAuthor' | transloco"
                   />
                 </div>
               } @else {
@@ -333,7 +333,7 @@
           <div class="editor-thumbnail-inner field-thumbnail">
             <img
               [src]="metadataForm.get('thumbnailUrl')?.value"
-              alt="Book Thumbnail"
+              [alt]="'bookdrop.thumbnail' | transloco"
               class="thumbnail editor-thumbnail-img"
             />
             <input type="hidden" id="thumbnailUrl" formControlName="thumbnailUrl"/>
@@ -425,7 +425,7 @@
                       [dropdown]="false"
                       (onKeyUp)="onAuthorInputKeyUp($event)"
                       (onSelect)="onAuthorInputSelect($event)"
-                      placeholder="Add author..."
+                      [placeholder]="'metadata.editor.addAuthor' | transloco"
                     />
                   </div>
                 } @else {

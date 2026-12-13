@@ -4,8 +4,8 @@
       <i class="pi pi-pencil header-icon"></i>
     </div>
     <div class="header-text">
-      <h2 class="panel-title">Review Metadata Proposal</h2>
-      <p class="panel-description">Review and accept fetched metadata</p>
+      <h2 class="panel-title">{{ 'metadata.review.title' | transloco }}</h2>
+      <p class="panel-description">{{ 'metadata.review.description' | transloco }}</p>
     </div>
     <p-button
       icon="pi pi-times"
@@ -35,14 +35,14 @@
             class="progress-bar"
             showValue="false" />
           <span class="progress-text">
-            Book {{ currentIndex() + 1 }} / {{ proposals().length }}
+            {{ 'metadata.review.position' | transloco: {current: currentIndex() + 1, total: proposals().length} }}
           </span>
         </div>
       </div>
 
       <div class="footer-actions">
         <p-button
-          label="Close"
+          [label]="'common.close' | transloco"
           icon="pi pi-times-circle"
           severity="secondary"
           [outlined]="true"
@@ -51,14 +51,14 @@
         <p-divider layout="vertical"/>
 
         <p-button
-          label="Lock All"
+          [label]="'metadata.editor.lockAllBtn' | transloco"
           icon="pi pi-lock"
           severity="warn"
           [outlined]="true"
           (click)="lockAllMetadata()" />
 
         <p-button
-          label="Unlock All"
+          [label]="'metadata.editor.unlockAllBtn' | transloco"
           icon="pi pi-lock-open"
           severity="success"
           [outlined]="true"
@@ -67,7 +67,7 @@
         <p-divider layout="vertical"/>
 
         <p-button
-          label="Accept & Save"
+          [label]="'metadata.review.acceptSave' | transloco"
           icon="pi pi-check-circle"
           iconPos="right"
           severity="success"
@@ -77,7 +77,7 @@
         <p-divider layout="vertical"/>
 
         <p-button
-          [label]="isLast ? 'Finish & Close' : 'Next'"
+          [label]="(isLast ? 'metadata.review.finish' : 'common.next') | transloco"
           [icon]="isLast ? 'pi pi-check-circle' : 'pi pi-angle-right'"
           iconPos="right"
           severity="info"

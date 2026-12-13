@@ -122,9 +122,7 @@ export class BookBrowseBulkBarComponent {
 
   protected readonly bulkMetadataAvailable = computed(() => {
     const permissions = this.bulkPermissions();
-    return permissions.canAutoFetchMetadata
-      || permissions.canCustomFetchMetadata
-      || permissions.canRegenerateCover
+    return permissions.canRegenerateCover
       || permissions.canLockUnlockMetadata;
   });
   protected readonly bulkDeleting = computed(() => this.pendingDeletions().size > 0);

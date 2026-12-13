@@ -1,7 +1,7 @@
 import {Component, DestroyRef, effect, inject, signal} from '@angular/core';
-import {DatePipe} from '@angular/common';
+import {LocalizedDatePipe} from '../../../../../shared/pipes/localized-date.pipe';
 import {FormsModule} from '@angular/forms';
-import {TranslocoPipe} from '@jsverse/transloco';
+import {TranslocoDirective, TranslocoPipe} from '@jsverse/transloco';
 import {CbxSidebarService, CbxSidebarTab} from './cbx-sidebar.service';
 import {BookNoteV2} from '../../../../../shared/service/book-note-v2.service';
 import {ReaderIconComponent} from '../../../ebook-reader';
@@ -12,7 +12,7 @@ import {CoverComponent} from '../../../../../shared/components/cover/cover.compo
   standalone: true,
   templateUrl: './cbx-sidebar.component.html',
   styleUrls: ['./cbx-sidebar.component.scss'],
-  imports: [FormsModule, TranslocoPipe, ReaderIconComponent, DatePipe, CoverComponent]
+  imports: [FormsModule, TranslocoDirective, TranslocoPipe, ReaderIconComponent, LocalizedDatePipe, CoverComponent]
 })
 export class CbxSidebarComponent {
   private readonly sidebarService = inject(CbxSidebarService);

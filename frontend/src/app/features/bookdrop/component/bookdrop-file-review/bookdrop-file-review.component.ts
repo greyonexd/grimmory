@@ -30,7 +30,7 @@ import {BookdropFileMetadataPickerComponent} from '../bookdrop-file-metadata-pic
 import {BookdropBulkEditDialogComponent, BulkEditResult} from '../bookdrop-bulk-edit-dialog/bookdrop-bulk-edit-dialog.component';
 import {BookdropPatternExtractDialogComponent} from '../bookdrop-pattern-extract-dialog/bookdrop-pattern-extract-dialog.component';
 import {DialogLauncherService} from '../../../../shared/services/dialog-launcher.service';
-import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
+import {TranslocoDirective, TranslocoService, TranslocoPipe} from '@jsverse/transloco';
 
 export interface BookdropFileUI {
   file: BookdropFile;
@@ -49,7 +49,7 @@ export interface BookdropFileUI {
   standalone: true,
   templateUrl: './bookdrop-file-review.component.html',
   styleUrl: './bookdrop-file-review.component.scss',
-  imports: [
+  imports: [TranslocoPipe,
     ProgressSpinner,
     FormsModule,
     Button,

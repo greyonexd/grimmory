@@ -1,3 +1,4 @@
+import {TranslocoPipe} from '@jsverse/transloco';
 import {Component, computed, effect, inject, OnInit, signal, untracked, ViewChild} from '@angular/core';
 import {DynamicDialogConfig, DynamicDialogRef} from '@openng/optimus-ui/dynamicdialog';
 import {FetchedProposal, MetadataTaskService} from '../../../book/service/metadata-task';
@@ -18,7 +19,7 @@ import {retryTransientQueryError} from '../../../../core/data/query-transport';
   standalone: true,
   templateUrl: './metadata-review-dialog-component.html',
   styleUrls: ['./metadata-review-dialog-component.scss'],
-  imports: [
+  imports: [TranslocoPipe,
     DecimalPipe,MetadataPickerComponent, ProgressSpinner, Button, Divider, ProgressBar, Tooltip],
 })
 export class MetadataReviewDialogComponent implements OnInit {

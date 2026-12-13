@@ -60,6 +60,11 @@
           </div>
         </div>
 
+        @if (editableCover(); as cover) {
+          <app-button size="sm" [label]="'coverAdjust.title' | transloco" (clicked)="adjustCover(cover)">
+            <i class="pi pi-pencil" aria-hidden="true"></i>
+          </app-button>
+        }
         @if (navigationState()) {
           <div class="navigation-buttons-mobile">
             <p-button
@@ -238,7 +243,7 @@
                 <div class="metadata-value-group">
                   @for (shelf of book.shelves; track shelf.id; let isLast = $last) {
                     <span class="metadata-value metadata-link" role="button" tabindex="0" (click)="goToShelf(shelf.id!)" (keydown.enter)="goToShelf(shelf.id!)">
-                      {{ shelf.name }}
+                      {{ localizedShelf(shelf, ('layout.menu.favoriteShelf' | transloco)).name }}
                     </span>
                     @if (!isLast) {
                       <span class="separator">, </span>
@@ -433,18 +438,6 @@
                 </div>
               }
               <div class="action-group secondary-actions">
-                @if (currentUser.permissions.canEditMetadata || currentUser.permissions.admin) {
-                  <p-button
-                    [label]="isAutoFetching ? t('fetchingBtn') : t('fetchMetadataBtn')"
-                    [icon]="isAutoFetching ? 'pi pi-spin pi-spinner' : 'pi pi-bolt'"
-                    [outlined]="true"
-                    severity="warn"
-                    (onClick)="quickRefresh(book!.id)"
-                    [disabled]="isAutoFetching"
-                    [pTooltip]="t('fetchMetadataTooltip')"
-                    tooltipPosition="top"
-                    class="mobile-icon-only" />
-                }
                 @if (otherItems().length > 0) {
                   <p-button icon="pi pi-ellipsis-v" severity="info" outlined (click)="entitymenu.toggle($event)" />
                   <p-tieredMenu #entitymenu [model]="otherItems()" [popup]="true" appendTo="body" />

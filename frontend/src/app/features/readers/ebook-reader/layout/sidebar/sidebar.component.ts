@@ -5,7 +5,8 @@ import {TocItem} from 'epubjs';
 import {ReaderSidebarService, SidebarTab} from './sidebar.service';
 import {ReaderIconComponent} from '../../shared/icon.component';
 import {CoverComponent} from '../../../../../shared/components/cover/cover.component';
-import {DatePipe, NgTemplateOutlet} from '@angular/common';
+import {NgTemplateOutlet} from '@angular/common';
+import {LocalizedDatePipe} from '../../../../../shared/pipes/localized-date.pipe';
 
 @Component({
   selector: 'app-reader-sidebar',
@@ -13,7 +14,7 @@ import {DatePipe, NgTemplateOutlet} from '@angular/common';
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.scss'],
   imports: [
-    DatePipe, NgTemplateOutlet, FormsModule, TranslocoDirective, ReaderIconComponent, CoverComponent]
+    LocalizedDatePipe, NgTemplateOutlet, FormsModule, TranslocoDirective, ReaderIconComponent, CoverComponent]
 })
 export class ReaderSidebarComponent {
   private readonly sidebarService = inject(ReaderSidebarService);

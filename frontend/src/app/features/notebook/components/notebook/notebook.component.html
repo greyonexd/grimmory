@@ -1,4 +1,4 @@
-<ng-container *transloco="let t">
+<ng-container *transloco="let t; let lang = currentLang">
   <div class="main-container">
 
     <!-- Page Header -->
@@ -172,7 +172,7 @@
                           {{ entry.chapterTitle }}
                         </span>
                       }
-                      <span class="entry-date">{{ entry.createdAt | date:'mediumDate' }}</span>
+                      <span class="entry-date">{{ entry.createdAt | localizedDate:'mediumDate':lang }}</span>
                     </div>
                     @if (entry.text) {
                       <div class="entry-text">{{ entry.text }}</div>

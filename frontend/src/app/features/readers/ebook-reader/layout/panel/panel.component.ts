@@ -7,7 +7,8 @@ import {TranslocoDirective} from '@jsverse/transloco';
 import {ReaderLeftSidebarService, LeftSidebarTab} from './panel.service';
 import {BookNoteV2} from '../../../../../shared/service/book-note-v2.service';
 import {ReaderIconComponent} from '../../shared/icon.component';
-import {DatePipe, DecimalPipe} from '@angular/common';
+import {DecimalPipe} from '@angular/common';
+import {LocalizedDatePipe} from '../../../../../shared/pipes/localized-date.pipe';
 
 @Component({
   selector: 'app-reader-left-sidebar',
@@ -16,7 +17,7 @@ import {DatePipe, DecimalPipe} from '@angular/common';
   styleUrls: ['./panel.component.scss'],
   imports: [
     DecimalPipe,
-    DatePipe,FormsModule, TranslocoDirective, ReaderIconComponent]
+    LocalizedDatePipe,FormsModule, TranslocoDirective, ReaderIconComponent]
 })
 export class ReaderLeftSidebarComponent {
   private readonly leftSidebarService = inject(ReaderLeftSidebarService);

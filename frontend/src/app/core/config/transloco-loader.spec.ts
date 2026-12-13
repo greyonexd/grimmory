@@ -2,6 +2,7 @@ import {firstValueFrom} from 'rxjs';
 import {describe, expect, it} from 'vitest';
 
 import en from '../../../i18n/en.json';
+import es from '../../../i18n/es.json';
 import de from '../../../i18n/de.json';
 import {AVAILABLE_LANGS, EN_TRANSLATIONS, LANG_LABELS, TranslocoInlineLoader} from './transloco-loader';
 
@@ -28,6 +29,27 @@ describe('TranslocoInlineLoader', () => {
     expect(translation['auth']['login']['oidcInitError']).toBe(de.auth.login.oidcInitError);
     expect(translation['auth']['login']['sessionRevoked']).toBe(de.auth.login.sessionRevoked);
     expect(translation['auth']['login']['oidcErrors']['providerUnreachable']).toBe(de.auth.login.oidcErrors.providerUnreachable);
+  });
+
+  it('provides Spanish text with matching placeholders for every English message', () => {
+    function verify(source: Record<string, unknown>, target: Record<string, unknown>, prefix = ''): void {
+      for (const [key, value] of Object.entries(source)) {
+        const path = prefix + key;
+        const translated = target[key];
+        if (typeof value === 'string') {
+          expect(typeof translated, path).toBe('string');
+          const text = translated as string;
+          expect(text.trim(), path).not.toBe('');
+          const placeholders = (message: string) => (message.match(/{{[^}]+}}/g) ?? []).sort();
+          expect(placeholders(text), path).toEqual(placeholders(value));
+        } else {
+          expect(translated, path).toBeTypeOf('object');
+          verify(value as Record<string, unknown>, translated as Record<string, unknown>, path + '.');
+        }
+      }
+    }
+
+    verify(en, es);
   });
 
   it('exposes the available language metadata', () => {

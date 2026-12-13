@@ -6,7 +6,6 @@ import { MessageService } from '@openng/optimus-ui/api';
 import { getTranslocoModule } from '../../../core/testing/transloco-testing';
 import {createQueryClientHarness} from '../../../core/testing/query-testing';
 import { BookDialogHelperService } from '../../../features/book/service/book-dialog-helper.service';
-import { LibraryHealthService } from '../../../features/book/service/library-health.service';
 import { LibraryService } from '../../../features/book/service/library.service';
 import { ShelfService } from '../../../features/book/service/shelf.service';
 import { MagicShelfService } from '../../../features/magic-shelf/service/magic-shelf.service';
@@ -41,7 +40,6 @@ describe('AppSidebarComponent', () => {
     isDesktop,
     currentPath,
     desktopSidebarCollapsed: computed(() => isDesktop() && sidebarCollapsed()),
-    librarySort: signal({ field: 'name', order: 'desc' }),
     shelfSort: signal({ field: 'name', order: 'asc' }),
     magicShelfSort: signal({ field: 'name', order: 'asc' }),
     closeMobileSidebar: vi.fn(),
@@ -60,8 +58,7 @@ describe('AppSidebarComponent', () => {
       imports: [AppSidebarComponent, getTranslocoModule()],
       providers: [
         ...createQueryClientHarness().providers,
-        { provide: LibraryService, useValue: { libraries: signal([]) } },
-        { provide: LibraryHealthService, useValue: { isUnhealthy: vi.fn(() => false) } },
+        { provide: LibraryService, useValue: { libraries: signal([{ id: 1, name: 'Lecturas en papel' }]) } },
         { provide: ShelfService, useValue: { shelves: signal([]) } },
         {
           provide: DialogLauncherService,
@@ -99,6 +96,13 @@ describe('AppSidebarComponent', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
     vi.restoreAllMocks();
+  });
+
+  it('shows all books and shelves without a duplicate library section', () => {
+    const sections = component.sections();
+    expect(sections.map(section => section.menuKey)).not.toContain('library');
+    expect(sections.find(section => section.menuKey === 'home')?.items.map(item => item.id)).toContain('allBooks');
+    expect(sections.map(section => section.menuKey)).toContain('shelf');
   });
 
   it('opens the command palette from the sidebar search trigger', () => {

@@ -6,6 +6,8 @@ import {Book} from '../model/book.model';
 import {type BookSenderSource} from '../components/book-sender/book-sender.component';
 import {type BookFileAttacherSourceBook} from '../components/book-file-attacher/book-file-attacher.component';
 
+import type {CoverAdjustmentData} from '../../catalog/cover-adjustment/cover-adjustment.component';
+
 interface MetadataRefreshDialogContext {
   metadataRefreshType: MetadataRefreshType;
   bookIds?: number[];
@@ -218,6 +220,26 @@ export class BookDialogHelperService {
         data: {
           libraryId: libraryId,
         },
+      });
+    });
+  }
+
+  async openCoverAdjustment(data: CoverAdjustmentData): Promise<DynamicDialogRef | null> {
+    return this.dialogLauncherService.launchLazyDialog(async () => {
+      const {CoverAdjustmentComponent} = await import('../../catalog/cover-adjustment/cover-adjustment.component');
+      return this.openDialog(CoverAdjustmentComponent, {
+        data, showHeader: false, ariaLabelledBy: 'adjust-cover-title', dismissableMask: false, closeOnEscape: false,
+        styleClass: `${DialogSize.SM} ${DialogStyle.MINIMAL}`,
+      });
+    });
+  }
+
+  async openWishlistDialog(): Promise<DynamicDialogRef | null> {
+    return this.dialogLauncherService.launchLazyDialog(async () => {
+      const {WishlistDialogComponent} = await import('../../catalog/wishlist-dialog.component');
+      return this.openDialog(WishlistDialogComponent, {
+        showHeader: false, dismissableMask: false, closeOnEscape: false,
+        styleClass: `${DialogSize.SM} ${DialogStyle.MINIMAL}`,
       });
     });
   }

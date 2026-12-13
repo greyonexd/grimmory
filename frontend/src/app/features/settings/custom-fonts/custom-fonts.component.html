@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; prefix: 'settingsReader.fonts'">
+<ng-container *transloco="let t; let lang = currentLang; prefix: 'settingsReader.fonts'">
   <div>
     <div class="settings-content" style="position: relative;">
       <div class="float-top-right">
@@ -98,7 +98,7 @@
                   </div>
                   <div class="metadata-row">
                     <span class="meta-label"><i class="pi pi-calendar"></i>{{ t('uploaded') }}</span>
-                    <span class="meta-value">{{ font.uploadedAt | date: 'mediumDate' }}</span>
+                    <span class="meta-value">{{ font.uploadedAt | localizedDate:'mediumDate':lang }}</span>
                   </div>
                 </div>
               </div>

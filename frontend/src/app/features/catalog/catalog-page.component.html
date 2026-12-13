@@ -1,7 +1,12 @@
 <div class="app-page">
   <app-page-header [pageHeader]="header()">
+    @if (canWishlist() && libraries.libraries().length) {
+      <app-button tone="primary" variant="solid" [label]="'edition.wish' | transloco" (clicked)="bookDialogs.openWishlistDialog()">
+        <svg lucidePlus aria-hidden="true"></svg>
+      </app-button>
+    }
     @if (canAdd() && libraries.libraries().length) {
-      <app-button tone="primary" variant="solid" [label]="'catalog.add' | transloco"
+      <app-button [label]="'catalog.add' | transloco"
         (clicked)="bookDialogs.openAddPhysicalBookDialog()">
         <svg lucidePlus aria-hidden="true"></svg>
       </app-button>

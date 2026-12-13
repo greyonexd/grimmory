@@ -2,6 +2,7 @@ import {HttpTestingController} from '@angular/common/http/testing';
 import {TestBed} from '@angular/core/testing';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
+import {getTranslocoModule} from '../../../core/testing/transloco-testing';
 import {createAuthServiceStub, createQueryClientHarness, flushQueryAsync, flushSignalAndQueryEffects} from '../../../core/testing/query-testing';
 import type {Shelf} from '../model/shelf.model';
 import {shelfQueryKeys} from '../../shelf/data/shelf-query-keys';
@@ -9,6 +10,7 @@ import {bookQueryKeys} from '../data/book-query-keys';
 import {AuthService} from '../../../shared/service/auth.service';
 import {BookService} from './book.service';
 import {ShelfService} from './shelf.service';
+import {SHELVES_QUERY_KEY} from './shelf-query-keys';
 
 function buildShelf(overrides: Partial<Shelf> = {}): Shelf {
   return {
@@ -40,6 +42,7 @@ describe('ShelfService', () => {
     vi.spyOn(queryClientHarness.queryClient, 'removeQueries').mockImplementation(() => undefined);
 
     TestBed.configureTestingModule({
+      imports: [getTranslocoModule()],
       providers: [
         ...queryClientHarness.providers,
         ShelfService,
@@ -82,15 +85,17 @@ describe('ShelfService', () => {
     expect(service.shelvesError()).toBeNull();
   });
 
-  it('marks the Kobo system shelf when the backend returns the known Kobo shelf shape', async () => {
+  it('recognizes the stock Kobo shelf and hides it in the paper catalog', async () => {
     httpTestingController.expectOne(req => req.url.endsWith('/api/v1/shelves')).flush([
       buildShelf({id: 1, name: 'Kobo', icon: 'pi pi-tablet'}),
       buildShelf({id: 2, name: 'Archive', icon: 'pi pi-folder'}),
     ]);
     await flushShelvesQueryResult();
 
-    expect(service.shelves()).toEqual([
+    expect(queryClientHarness.queryClient.getQueryData(SHELVES_QUERY_KEY)).toContainEqual(
       expect.objectContaining({id: 1, name: 'Kobo', systemKey: 'kobo'}),
+    );
+    expect(service.shelves()).toEqual([
       expect.objectContaining({id: 2, name: 'Archive', systemKey: null}),
     ]);
   });

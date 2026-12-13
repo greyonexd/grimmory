@@ -16,14 +16,14 @@ import {LibraryService} from '../../service/library.service';
 import {Library} from '../../model/library.model';
 import {CreatePhysicalBookRequest} from '../../model/book.model';
 import {MetadataSourceQueryService} from '../../../metadata/sources/metadata-source-query.service';
-import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
+import {TranslocoDirective, TranslocoService, TranslocoPipe} from '@jsverse/transloco';
 import {MessageService} from '@openng/optimus-ui/api';
 
 @Component({
   selector: 'app-add-physical-book-dialog',
   standalone: true,
   templateUrl: './add-physical-book-dialog.component.html',
-  imports: [
+  imports: [TranslocoPipe,
     FormsModule,
     Button,
     InputText,

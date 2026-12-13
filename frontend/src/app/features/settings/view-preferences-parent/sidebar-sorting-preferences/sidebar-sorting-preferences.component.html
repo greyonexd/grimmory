@@ -13,24 +13,6 @@
     <div class="section-body">
       <div class="setting-item">
         <div class="setting-header-standalone">
-          <span class="setting-label">{{ t('library') }}</span>
-        </div>
-        <p class="setting-description">{{ t('libraryDesc') }}</p>
-        <div class="setting-options">
-          <p-select
-            size="small"
-            [options]="sortingOptions()"
-            [ngModel]="selectedLibrarySorting()"
-            (ngModelChange)="onLibrarySortingChange($event)"
-            appendTo="body"
-            optionLabel="label"
-            optionValue="value"
-            [placeholder]="t('selectSorting')" />
-        </div>
-      </div>
-
-      <div class="setting-item">
-        <div class="setting-header-standalone">
           <span class="setting-label">{{ t('shelf') }}</span>
         </div>
         <p class="setting-description">{{ t('shelfDesc') }}</p>

@@ -3,7 +3,7 @@ import { ReleaseNote, VersionService } from '../../../service/version.service';
 
 import DOMPurify from 'dompurify';
 import MarkdownIt from 'markdown-it';
-import {DatePipe} from '@angular/common';
+import {LocalizedDatePipe} from '../../../pipes/localized-date.pipe';
 import {DynamicDialogRef} from '@openng/optimus-ui/dynamicdialog';
 import {Button} from '@openng/optimus-ui/button';
 import {TranslocoDirective} from '@jsverse/transloco';
@@ -12,7 +12,7 @@ import {TranslocoDirective} from '@jsverse/transloco';
   selector: 'app-version-changelog-dialog',
   standalone: true,
   imports: [
-    DatePipe,
+    LocalizedDatePipe,
     Button,
     TranslocoDirective
   ],

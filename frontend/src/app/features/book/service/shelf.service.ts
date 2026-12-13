@@ -1,10 +1,12 @@
+import {toSignal} from '@angular/core/rxjs-interop';
+import {TranslocoService} from '@jsverse/transloco';
 import {computed, effect, inject, Service} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {lastValueFrom, Observable} from 'rxjs';
 import {tap} from 'rxjs/operators';
 import {injectQuery, queryOptions, QueryClient} from '@tanstack/angular-query';
 
-import {Shelf, isCatalogShelf} from '../model/shelf.model';
+import {Shelf, isCatalogShelf, localizedShelf} from '../model/shelf.model';
 import {shelfQueryKeys} from '../../shelf/data/shelf-query-keys';
 import {invalidateAllBookCaches} from './legacy-book-cache';
 import {SHELVES_QUERY_KEY} from './shelf-query-keys';
@@ -18,6 +20,7 @@ const KOBO_SHELF_ICON = 'pi pi-tablet';
 
 @Service()
 export class ShelfService {
+  private readonly favorites = toSignal(inject(TranslocoService).selectTranslate<string>('layout.menu.favoriteShelf'), {initialValue: 'Favorites'});
   private readonly http = inject(HttpClient);
   private readonly bookService = inject(BookService);
   private readonly authService = inject(AuthService);
@@ -30,7 +33,8 @@ export class ShelfService {
     enabled: !!this.token(),
   }));
 
-  readonly shelves = computed(() => (this.shelvesQuery.data() ?? []).filter(isCatalogShelf));
+  readonly storedShelves = computed(() => (this.shelvesQuery.data() ?? []).filter(isCatalogShelf));
+  readonly shelves = computed(() => this.storedShelves().map(shelf => localizedShelf(shelf, this.favorites())));
 
   readonly shelvesError = computed<string | null>(() => {
     if (!this.token() || !this.shelvesQuery.isError()) {

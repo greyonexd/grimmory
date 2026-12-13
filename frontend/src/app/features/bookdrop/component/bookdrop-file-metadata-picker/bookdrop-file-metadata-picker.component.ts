@@ -17,11 +17,11 @@ import {ALL_METADATA_FIELDS, GENERIC_METADATA_FIELDS, getArrayFields, getBottomF
 import {MetadataUtilsService} from '../../../../shared/metadata';
 import {MetadataProviderSpecificFields} from '../../../../shared/model/app-settings.model';
 import {AppSettingsService} from '../../../../shared/service/app-settings.service';
-import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
+import {TranslocoDirective, TranslocoService, TranslocoPipe} from '@jsverse/transloco';
 
 @Component({
   selector: 'app-bookdrop-file-metadata-picker-component',
-  imports: [
+  imports: [TranslocoPipe,
     ReactiveFormsModule,
     Button,
     Tooltip,

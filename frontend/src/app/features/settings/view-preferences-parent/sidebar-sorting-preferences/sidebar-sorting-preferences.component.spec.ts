@@ -11,17 +11,15 @@ import {SidebarSortingPreferencesComponent} from './sidebar-sorting-preferences.
 
 describe('SidebarSortingPreferencesComponent', () => {
   let fixture: ComponentFixture<SidebarSortingPreferencesComponent>;
-  let setLibrarySort: ReturnType<typeof vi.fn>;
+  let setShelfSort: ReturnType<typeof vi.fn>;
   let messageService: {add: ReturnType<typeof vi.fn>};
-  let librarySort: WritableSignal<SortPref>;
   let shelfSort: WritableSignal<SortPref>;
   let magicShelfSort: WritableSignal<SortPref>;
 
   beforeEach(() => {
-    librarySort = signal<SortPref>({field: 'name', order: 'asc'});
     shelfSort = signal<SortPref>({field: 'id', order: 'desc'});
     magicShelfSort = signal<SortPref>({field: 'name', order: 'desc'});
-    setLibrarySort = vi.fn((value: SortPref) => librarySort.set(value));
+    setShelfSort = vi.fn((value: SortPref) => shelfSort.set(value));
     messageService = {add: vi.fn()};
 
     TestBed.configureTestingModule({
@@ -30,11 +28,9 @@ describe('SidebarSortingPreferencesComponent', () => {
         {
           provide: LayoutService,
           useValue: {
-            librarySort,
             shelfSort,
             magicShelfSort,
-            setLibrarySort,
-            setShelfSort: vi.fn((value: SortPref) => shelfSort.set(value)),
+            setShelfSort,
             setMagicShelfSort: vi.fn((value: SortPref) => magicShelfSort.set(value)),
           },
         },
@@ -55,18 +51,17 @@ describe('SidebarSortingPreferencesComponent', () => {
   it('hydrates sidebar sorting selections from the current user', () => {
     const component = fixture.componentInstance;
 
-    expect(component.selectedLibrarySorting()).toEqual({field: 'name', order: 'asc'});
     expect(component.selectedShelfSorting()).toEqual({field: 'id', order: 'desc'});
     expect(component.selectedMagicShelfSorting()).toEqual({field: 'name', order: 'desc'});
     expect(component.sortingOptions()).not.toHaveLength(0);
   });
 
-  it('persists library sorting changes and shows a success toast', () => {
+  it('persists shelf sorting changes and shows a success toast', () => {
     const component = fixture.componentInstance;
 
-    component.onLibrarySortingChange({field: 'id', order: 'asc'});
+    component.onShelfSortingChange({field: 'id', order: 'asc'});
 
-    expect(setLibrarySort).toHaveBeenCalledWith({field: 'id', order: 'asc'});
+    expect(setShelfSort).toHaveBeenCalledWith({field: 'id', order: 'asc'});
     expect(messageService.add).toHaveBeenCalledWith(expect.objectContaining({severity: 'success'}));
   });
 });

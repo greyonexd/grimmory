@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; prefix: 'bookdrop.finalizeResult'">
+<ng-container *transloco="let t; let lang = currentLang; prefix: 'bookdrop.finalizeResult'">
 <div class="import-result-container">
   <div class="panel-header">
     <div class="header-icon-wrapper">
@@ -35,7 +35,7 @@
 
     <div class="processed-info">
       <div class="processed-label">{{ t('processedAt') }}</div>
-      <div class="processed-time">{{ result.processedAt | date:'medium' }}</div>
+      <div class="processed-time">{{ result.processedAt | localizedDate:'medium':lang }}</div>
     </div>
 
     <div class="results-list">

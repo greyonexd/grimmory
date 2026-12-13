@@ -14,7 +14,7 @@ import {NotebookEntry, NotebookPage} from '../../model/notebook.model';
 import {UrlHelperService} from '../../../../shared/service/url-helper.service';
 import {CoverComponent} from '../../../../shared/components/cover/cover.component';
 import {PageTitleService} from '../../../../shared/service/page-title.service';
-import {DatePipe} from '@angular/common';
+import {LocalizedDatePipe} from '../../../../shared/pipes/localized-date.pipe';
 
 interface BookGroup {
   bookId: number;
@@ -37,7 +37,7 @@ const EMPTY_PAGE: NotebookPage = {
   selector: 'app-notebook',
   standalone: true,
   imports: [
-    DatePipe,
+    LocalizedDatePipe,
     FormsModule,
     InputText,
     Select,

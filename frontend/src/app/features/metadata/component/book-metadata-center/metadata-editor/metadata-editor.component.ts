@@ -19,12 +19,10 @@ import {ProgressSpinner} from "@openng/optimus-ui/progressspinner";
 import {Tooltip} from "@openng/optimus-ui/tooltip";
 import {filter, finalize, take, tap} from "rxjs/operators";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {MetadataRefreshType} from "../../../model/request/metadata-refresh-type.enum";
 import {AutoComplete, AutoCompleteSelectEvent} from "@openng/optimus-ui/autocomplete";
 import {DatePicker} from "@openng/optimus-ui/datepicker";
 import {Textarea} from "@openng/optimus-ui/textarea";
 import {Select} from "@openng/optimus-ui/select";
-import {TaskHelperService} from '../../../../settings/task-management/task-helper.service';
 import {BookDialogHelperService} from "../../../../book/service/book-dialog-helper.service";
 import {BookNavigationService} from '../../../../book/service/book-navigation.service';
 import {BookMetadataHostService} from '../../../../../shared/service/book-metadata-host.service';
@@ -68,7 +66,6 @@ export class MetadataEditorComponent implements OnInit {
   private readonly messageService = inject(MessageService);
   private readonly bookService = inject(BookService);
   private readonly bookMetadataManageService = inject(BookMetadataManageService);
-  private readonly taskHelperService = inject(TaskHelperService);
   protected urlHelper = inject(UrlHelperService);
   private readonly bookDialogHelperService = inject(BookDialogHelperService);
   private readonly bookNavigationService = inject(BookNavigationService);
@@ -91,10 +88,6 @@ export class MetadataEditorComponent implements OnInit {
     if (!metadata) return;
 
     this.currentBookId = metadata.bookId;
-    if (this.refreshingBookIds.has(value.id)) {
-      this.refreshingBookIds.delete(value.id);
-      this.isAutoFetching = false;
-    }
 
     this.originalMetadata = structuredClone(metadata);
     this.populateFormFromMetadata(metadata);
@@ -120,8 +113,6 @@ export class MetadataEditorComponent implements OnInit {
   isGeneratingCover = false;
   isGeneratingAudiobookCover = false;
 
-  refreshingBookIds = new Set<number>();
-  isAutoFetching = false;
   isFetchingFromFile = false;
   autoSaveEnabled = false;
 
@@ -765,32 +756,6 @@ export class MetadataEditorComponent implements OnInit {
         });
       }
     });
-  }
-
-  autoFetch(bookId: number) {
-    this.refreshingBookIds.add(bookId);
-    this.isAutoFetching = true;
-
-    this.taskHelperService.refreshMetadataTask({
-      refreshType: MetadataRefreshType.BOOKS,
-      bookIds: [bookId],
-    }).subscribe({
-      next: () => {
-        this.isAutoFetching = false;
-      },
-      error: () => {
-        this.isAutoFetching = false;
-      },
-      complete: () => {
-        this.isAutoFetching = false;
-        this.refreshingBookIds.delete(bookId);
-      }
-    });
-
-    setTimeout(() => {
-      this.isAutoFetching = false;
-      this.refreshingBookIds.delete(bookId);
-    }, 15000);
   }
 
   private applyFileMetadata(metadata: BookMetadata): void {
