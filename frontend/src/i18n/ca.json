@@ -1,4 +1,21 @@
 {
+  "catalog": {
+    "title": "El meu catàleg",
+    "add": "Afegeix per ISBN",
+    "shelves": "Les meves prestatgeries",
+    "less": "Mostra’n menys",
+    "allShelves": "Mostra-les totes",
+    "shelvesError": "No s’han pogut carregar les prestatgeries.",
+    "noShelves": "Aquí apareixeran les teves prestatgeries.",
+    "pending": "Pendents",
+    "allPending": "Mostra tots els pendents",
+    "noPending": "No tens llibres pendents.",
+    "genres": "Explora per gènere",
+    "filters": "Tots els filtres",
+    "genreError": "No s’han pogut carregar els gèneres.",
+    "noGenres": "Encara no hi ha gèneres al catàleg.",
+    "classic": "Tauler clàssic"
+  },
   "common": {
     "save": "Desa",
     "cancel": "Cancel·la",

@@ -1,0 +1,8 @@
+# Build the Angular frontend at this revision, then use frontend/dist/grimmory as the build context.
+# The server image must match the upstream release this frontend was built against.
+FROM ghcr.io/grimmory-tools/grimmory:v3.6.0
+COPY browser/ /opt/grimmory-catalog/static/
+ARG CATALOG_REVISION
+LABEL org.opencontainers.image.source="https://github.com/greyonexd/grimmory" \
+      org.opencontainers.image.revision=${CATALOG_REVISION}
+CMD ["java", "--enable-native-access=ALL-UNNAMED", "--enable-preview", "-XX:-UseBASE64Intrinsics", "-cp", "/opt/grimmory-catalog:/app/app.jar", "org.springframework.boot.loader.launch.JarLauncher"]

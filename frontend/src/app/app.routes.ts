@@ -49,7 +49,8 @@ export const routes: Routes = [
     component: AppLayoutComponent,
     canActivateChild: [AuthChildGuard],
     children: [
-      {path: 'dashboard', component: DashboardPageComponent},
+      {path: 'dashboard', loadComponent: () => import('./features/catalog/catalog-page.component').then(m => m.CatalogPageComponent)},
+      {path: 'dashboard/classic', component: DashboardPageComponent},
       {path: 'dashboard/:rowId/books', resolve: {browseScope: dashboardRowScopeResolver}, children: bookBrowseRoutes()},
       {path: 'all-books', children: bookBrowseRoutes()},
       {path: 'settings', loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent)},

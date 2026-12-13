@@ -1,0 +1,82 @@
+<div class="app-page">
+  <app-page-header [pageHeader]="header()">
+    @if (canAdd() && libraries.libraries().length) {
+      <app-button tone="primary" variant="solid" [label]="'catalog.add' | transloco"
+        (clicked)="bookDialogs.openAddPhysicalBookDialog()">
+        <svg lucidePlus aria-hidden="true"></svg>
+      </app-button>
+    } @else if (canAdd() && !libraries.isLibrariesLoading() && !libraries.librariesError()) {
+      <app-button tone="primary" [label]="'dashboard.main.createLibrary' | transloco"
+        (clicked)="dialogs.openLibraryCreateDialog()" />
+    }
+  </app-page-header>
+  <app-book-menu #bookMenu openInNewTab />
+
+  <section class="catalog-section" aria-labelledby="catalog-shelves">
+    <div class="section-heading">
+      <h2 id="catalog-shelves">{{ 'catalog.shelves' | transloco }}</h2>
+      @if (shelfLinks().length > 4) {
+        <button type="button" class="text-action" [attr.aria-expanded]="expanded()" aria-controls="catalog-shelf-list"
+          (click)="expanded.set(!expanded())">{{ (expanded() ? 'catalog.less' : 'catalog.allShelves') | transloco }}</button>
+      }
+    </div>
+    <div id="catalog-shelf-list" class="links">
+      @for (shelf of visibleShelves(); track shelf.route + shelf.id) {
+        <a class="shelf" [routerLink]="[shelf.route, shelf.id, 'books']">
+          @if (shelf.route === '/magic-shelf') {
+            <svg lucideSparkles aria-hidden="true"></svg>
+          } @else {
+            <svg lucideBookMarked aria-hidden="true"></svg>
+          }
+          {{ shelf.name }}
+        </a>
+      }
+    </div>
+    @if (shelves.isError() || magicShelves.isError()) {
+      <p>{{ 'catalog.shelvesError' | transloco }}
+        <button type="button" class="text-action" (click)="shelves.refetch(); magicShelves.refetch()">{{ 'common.retry' | transloco }}</button>
+      </p>
+    } @else if (shelves.isPending() || magicShelves.isPending()) {
+      <p role="status">{{ 'common.loading' | transloco }}</p>
+    } @else if (!shelfLinks().length) {
+      <p>{{ 'catalog.noShelves' | transloco }}</p>
+    }
+  </section>
+
+  <section class="catalog-section" aria-labelledby="catalog-pending">
+    <div class="section-heading">
+      <h2 id="catalog-pending">{{ 'catalog.pending' | transloco }}</h2>
+      <a routerLink="/all-books" [queryParams]="pendingParams" class="text-action">{{ 'catalog.allPending' | transloco }}</a>
+    </div>
+    <app-book-row [cards]="cards()" [status]="pending.status()" [bookMenu]="bookMenu"
+      (retry)="pending.refetch()" (opened)="navigation.openBook($event.id, cardIds())" />
+    @if (pending.isSuccess() && !cards().length) {
+      <p>{{ 'catalog.noPending' | transloco }}</p>
+    }
+  </section>
+
+  <section class="catalog-section" aria-labelledby="catalog-genres">
+    <div class="section-heading">
+      <h2 id="catalog-genres">{{ 'catalog.genres' | transloco }}</h2>
+      <a routerLink="/all-books/filter" class="text-action">{{ 'catalog.filters' | transloco }}</a>
+    </div>
+    <div class="links">
+      @for (genre of genreLinks(); track genre.name) {
+        <a class="genre" routerLink="/all-books" [queryParams]="genre.params">{{ genre.name }}</a>
+      }
+    </div>
+    @if (genres.isError()) {
+      <p>{{ 'catalog.genreError' | transloco }}
+        <button type="button" class="text-action" (click)="genres.refetch()">{{ 'common.retry' | transloco }}</button>
+      </p>
+    } @else if (genres.isPending()) {
+      <p role="status">{{ 'common.loading' | transloco }}</p>
+    } @else if (!genreLinks().length) {
+      <p>{{ 'catalog.noGenres' | transloco }}</p>
+    }
+  </section>
+  <nav class="links catalog-footer" [attr.aria-label]="'catalog.title' | transloco">
+    <a routerLink="/all-books" class="text-action"><svg lucideLibraryBig aria-hidden="true"></svg>{{ 'layout.menu.allBooks' | transloco }}</a>
+    <a routerLink="/dashboard/classic" class="text-action">{{ 'catalog.classic' | transloco }}</a>
+  </nav>
+</div>

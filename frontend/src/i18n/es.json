@@ -1,4 +1,21 @@
 {
+  "catalog": {
+    "title": "Mi catálogo",
+    "add": "Añadir por ISBN",
+    "shelves": "Mis estanterías",
+    "less": "Ver menos",
+    "allShelves": "Ver todas",
+    "shelvesError": "No se han podido cargar las estanterías.",
+    "noShelves": "Aquí aparecerán tus estanterías.",
+    "pending": "Pendientes",
+    "allPending": "Ver todos los pendientes",
+    "noPending": "No tienes libros pendientes.",
+    "genres": "Explorar por género",
+    "filters": "Todos los filtros",
+    "genreError": "No se han podido cargar los géneros.",
+    "noGenres": "Todavía no hay géneros en el catálogo.",
+    "classic": "Panel clásico"
+  },
   "common": {
     "save": "Guardar",
     "cancel": "Cancelar",

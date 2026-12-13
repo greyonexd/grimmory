@@ -63,7 +63,7 @@ function canUploadBooks(permissions: ShellNavPermissions): boolean {
 const HOME_PAGE_DEFINITIONS: readonly PageDefinition[] = [
   {
     id: 'dashboard',
-    labelKey: 'layout.menu.dashboard',
+    labelKey: 'catalog.title',
     icon: 'house',
     routerLink: ['/dashboard'],
   },
