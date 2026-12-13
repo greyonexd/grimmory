@@ -8,7 +8,6 @@ import {SetupGuard} from './shared/components/setup/setup.guard';
 import {SetupRedirectGuard} from './shared/components/setup/setup-redirect.guard';
 import {EmptyComponent} from './shared/components/empty/empty.component';
 import {OidcCallbackComponent} from './core/security/oidc-callback/oidc-callback.component';
-import {DashboardPageComponent} from './features/dashboard/components/dashboard-page/dashboard-page.component';
 import {LoginGuard} from './shared/components/setup/login.guard';
 import {BookdropGuard} from './core/security/guards/bookdrop.guard';
 import {LibraryStatsGuard} from './core/security/guards/library-stats.guard';
@@ -50,7 +49,7 @@ export const routes: Routes = [
     canActivateChild: [AuthChildGuard],
     children: [
       {path: 'dashboard', loadComponent: () => import('./features/catalog/catalog-page.component').then(m => m.CatalogPageComponent)},
-      {path: 'dashboard/classic', component: DashboardPageComponent},
+      {path: 'dashboard/classic', redirectTo: 'dashboard', pathMatch: 'full'},
       {path: 'dashboard/:rowId/books', resolve: {browseScope: dashboardRowScopeResolver}, children: bookBrowseRoutes()},
       {path: 'all-books', children: bookBrowseRoutes()},
       {path: 'settings', loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent)},

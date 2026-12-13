@@ -1,20 +1,9 @@
 {
   "catalog": {
-    "title": "My catalog",
+    "title": "Currently reading",
     "add": "Add by ISBN",
-    "shelves": "My shelves",
-    "less": "Show fewer",
-    "allShelves": "View all shelves",
-    "shelvesError": "Could not load shelves.",
-    "noShelves": "Your shelves will appear here.",
-    "pending": "To read",
-    "allPending": "View all to read",
-    "noPending": "Your reading list is empty.",
-    "genres": "Browse by genre",
-    "filters": "All filters",
-    "genreError": "Could not load genres.",
-    "noGenres": "Your catalog has no genres yet.",
-    "classic": "Classic dashboard"
+    "emptyReading": "Mark a book as reading or re-reading to see it here.",
+    "allReading": "View all current reads"
   },
   "common": {
     "save": "Save",

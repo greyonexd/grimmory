@@ -64,7 +64,7 @@ const HOME_PAGE_DEFINITIONS: readonly PageDefinition[] = [
   {
     id: 'dashboard',
     labelKey: 'catalog.title',
-    icon: 'house',
+    icon: 'book-open',
     routerLink: ['/dashboard'],
   },
   {
