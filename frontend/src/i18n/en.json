@@ -42,7 +42,6 @@
   "catalog": {
     "exportData": "Export data",
     "exportEmpty": "There are no books to export.",
-    "exportReady": "In Simple Notes Sync, open Import Notes and select the downloaded file from your device.",
     "exportFailed": "Could not export the list. Please try again.",
     "title": "Currently reading",
     "add": "Add by ISBN",

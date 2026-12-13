@@ -16,7 +16,6 @@ import {createBrowseUrlState} from '../../../shared/browse/url-state';
 import {CoverScalePreferenceService} from '../../../shared/service/cover-scale-preference.service';
 import {UrlHelperService} from '../../../shared/service/url-helper.service';
 import {heldSignal} from '../../../shared/util/held-signal';
-import {BookListExportComponent} from './book-list-export.component';
 import {BookMenuComponent} from '../components/book-menu/book-menu.component';
 import {BookCardSkeletonComponent} from '../components/cards/book-card-skeleton.component';
 import {BookCardComponent, bookCardCoverSrc} from '../components/cards/book-card.component';
@@ -65,7 +64,6 @@ const BOOK_BROWSE_MESSAGES: BrowsePageMessages = {
     BookCardComponent,
     BookCardSkeletonComponent,
     BookMenuComponent,
-    BookListExportComponent,
     BookBrowseToolbarComponent,
     BookBrowseTableComponent,
     BookBrowseBulkBarComponent,

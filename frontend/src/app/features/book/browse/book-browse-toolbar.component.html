@@ -45,6 +45,12 @@
   <svg lucideEllipsis aria-hidden="true"></svg>
 </app-button>
 <app-menu #moreMenu [ariaLabel]="'browse.moreActions' | transloco">
+  @if (exportTarget(); as target) {
+    <app-menu-item value="export-book-list" [icon]="downloadIcon"
+      [appBookListExport]="target" #exporter="bookListExport" [loading]="exporter.busy()"
+      (selected)="exporter.exportList()">{{ 'catalog.exportData' | transloco }}</app-menu-item>
+    <app-menu-separator />
+  }
   <app-menu-section class="hidden sm:block">{{ 'browse.toolbar.viewMode' | transloco }}</app-menu-section>
   @if (viewMode() === 'grid') {
     <app-browse-card-size-menu-items

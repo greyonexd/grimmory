@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import {TranslocoPipe} from '@jsverse/transloco';
 import {
+  LucideDownload,
   LucideEllipsis,
   LucideFunnel,
   LucideLayoutGrid,
@@ -33,6 +34,7 @@ import {
   type BookColumnSection,
 } from './book-browse-columns';
 import {BOOK_FIELDS, type BookDetailLineSortKey} from './book-browse-fields';
+import {BookListExportDirective, type BookListExportTarget} from './book-list-export.directive';
 import {type BookCardDetailOption, type BookSortOption} from './book-browse-sort';
 import {BrowseSortControlComponent} from '../../../shared/browse/sort-control.component';
 import {type BrowseViewMode} from '../../../shared/browse/url-state';
@@ -57,6 +59,7 @@ import {LibraryShelfMenuItemsComponent} from '../components/library-shelf-menu/l
     LibraryShelfMenuItemsComponent,
     BrowseCardSizeMenuItemsComponent,
     BrowseSortControlComponent,
+    BookListExportDirective,
     LucideEllipsis,
     LucideFunnel,
   ],
@@ -75,6 +78,7 @@ export class BookBrowseToolbarComponent {
   readonly densityLargerDisabled = input.required<boolean>();
   readonly filtersOpen = input.required<boolean>();
   readonly actionTarget = input.required<LibraryShelfMenuTarget | null>();
+  readonly exportTarget = input<BookListExportTarget | null>(null);
   readonly saveDefaultFor = input<string>();
 
   readonly shuffleRequested = output();
@@ -86,6 +90,7 @@ export class BookBrowseToolbarComponent {
   readonly mobileSelectToggle = output();
 
   protected readonly gridIcon: LucideIconData = LucideLayoutGrid.icon;
+  protected readonly downloadIcon = LucideDownload.icon;
   protected readonly tableIcon: LucideIconData = LucideTableProperties.icon;
   protected readonly sortField = BOOK_FIELDS.sortField;
 

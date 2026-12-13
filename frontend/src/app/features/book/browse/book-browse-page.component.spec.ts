@@ -127,6 +127,13 @@ describe('BookBrowsePageComponent', () => {
     return routerHarness;
   }
 
+  async function openExportItem(harness: RouterTestingHarness): Promise<HTMLElement> {
+    const header = harness.routeNativeElement!.querySelector('app-page-header')!;
+    header.querySelector<HTMLButtonElement>('button[aria-label="More Actions"]')!.click();
+    await flushQueryAsync();
+    return document.querySelector<HTMLElement>('.cdk-overlay-pane app-menu-item[value="export-book-list"]')!;
+  }
+
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', class {
       observe = vi.fn();
@@ -220,9 +227,9 @@ describe('BookBrowsePageComponent', () => {
       static override revokeObjectURL = vi.fn();
     });
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const button = harness.routeNativeElement!.querySelector<HTMLButtonElement>('app-book-list-export button')!;
-    button.click();
-    button.click();
+    const item = await openExportItem(harness);
+    item.click();
+    item.click();
     const ids = http.expectOne(r => r.url.endsWith('/books/ids'));
     expect(ids.request.params.getAll('facet')).toEqual(facet ? [facet] : null);
     expect(ids.request.params.has('page')).toBe(false);
@@ -250,20 +257,19 @@ describe('BookBrowsePageComponent', () => {
     const harness = await routeTo('/all-books');
     expectInitialPageRequest().flush(bookPage([]));
     await flushQueryAsync();
-    const host = harness.routeNativeElement!.querySelector('app-book-list-export')!;
-    const button = host.querySelector('button')!;
+    const notify = vi.spyOn(TestBed.inject(MessageService), 'add');
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    button.click();
+    (await openExportItem(harness)).click();
     http.expectOne(r => r.url.endsWith('/books/ids')).flush([]);
     await flushQueryAsync();
-    expect(host.textContent).toContain('There are no books to export');
-    button.click();
+    expect(notify).toHaveBeenLastCalledWith({severity: 'info', summary: 'There are no books to export.'});
+    (await openExportItem(harness)).click();
     http.expectOne(r => r.url.endsWith('/books/ids')).flush([1, 2]);
     await flushQueryAsync();
     http.expectOne(r => r.url.endsWith('/books/batch')).flush([book(1)]);
     await flushQueryAsync();
-    expect(host.textContent).toContain('Could not export the list');
-    expect(button.disabled).toBe(false);
+    expect(notify).toHaveBeenLastCalledWith({severity: 'error', summary: 'Could not export the list. Please try again.'});
+    expect((await openExportItem(harness)).getAttribute('aria-disabled')).not.toBe('true');
     expect(click).not.toHaveBeenCalled();
   });
 

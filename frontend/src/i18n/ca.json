@@ -42,7 +42,6 @@
   "catalog": {
     "exportData": "Exporta les dades",
     "exportEmpty": "No hi ha llibres per exportar.",
-    "exportReady": "A Simple Notes Sync, obre l’opció d’importar notes i selecciona el fitxer descarregat al dispositiu.",
     "exportFailed": "No s’ha pogut exportar la llista. Torna-ho a provar.",
     "title": "Llegint",
     "add": "Afegeix per ISBN",
